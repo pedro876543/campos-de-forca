@@ -91,3 +91,8 @@ A Atualização 5 (evolução gráfica: materiais realistas, pós-processamento,
 - **Começar no Capítulo 3**: botão na tela de título. Conta o Capítulo 1 como concluído, nível 8, 12 pontos para gastar e todos os poderes da história. Começa na entrada do Centro.
 - **4 poderes de sombra** (`js/game/sombras.js`, barra 2 / Y): Teleporte Sombrio (reaparece atrás do inimigo, golpe pelas costas com bônus), Correntes de Sombra (prende o alvo e quem estiver perto), Clone de Sombra (cópia que atrai e distrai os inimigos) e Onda de Escuridão (área que empurra, causa dano e cega). Despertam nas missões principais e sobem para os níveis 2 e 3 por nós novos na árvore (grau IV). Visual: fumaça escura + bordas de energia violeta, funciona com e sem pós-processamento.
 - Código novo: `js/game/sombras.js`, `js/world/centro.js`. Ganchos marcados com "Atualização 8" em main.js, powers.js, enemies.js, missions.js, effects.js, ui.js, player.js, audio.js, graficos.js e nos dados.
+
+## Ícone do app (tela de início do celular)
+
+- Os ícones em `icones/` são a própria `capa.png` em formato quadrado: `apple-touch-icon.png` (180x180, iPhone), `icon-512.png` e `icon-192.png` (Android) e `icon-512-maskable.png` (Android com ícone redondo). As laterais foram só prolongadas para não cortar o título nem a Violeta.
+- `manifest.json` e `icones/` ficam na raiz do site, ao lado do `index.html`. As tags `apple-touch-icon` e `manifest` ficam no começo do `index.html`: mantenha-as ao gerar o HTML único de novo.
