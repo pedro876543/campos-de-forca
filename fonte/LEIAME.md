@@ -96,3 +96,10 @@ A Atualização 5 (evolução gráfica: materiais realistas, pós-processamento,
 
 - Os ícones em `icones/` são a própria `capa.png` em formato quadrado: `apple-touch-icon.png` (180x180, iPhone), `icon-512.png` e `icon-192.png` (Android) e `icon-512-maskable.png` (Android com ícone redondo). As laterais foram só prolongadas para não cortar o título nem a Violeta.
 - `manifest.json` e `icones/` ficam na raiz do site, ao lado do `index.html`. As tags `apple-touch-icon` e `manifest` ficam no começo do `index.html`: mantenha-as ao gerar o HTML único de novo.
+
+## Modo offline do site
+
+- `sw.js` (na raiz do site) guarda o jogo, os ícones e as fontes no aparelho na primeira visita com internet. Depois disso o site abre sem conexão, também pelo atalho na tela de início.
+- Com internet, a página vem sempre da rede, então uma versão nova publicada aparece na próxima abertura e substitui a cópia guardada. Se a rede levar mais de 5 segundos, abre a cópia e a nova fica para a abertura seguinte.
+- O registro fica no topo do `index.html` (manter ao gerar o HTML único de novo). Se um arquivo novo passar a ser carregado pelo jogo, inclua-o em `ARQUIVOS` no `sw.js`. Se mudar o link das fontes, mude também `FONTES`.
+- O progresso continua no `localStorage` e não é tocado pelo modo offline.

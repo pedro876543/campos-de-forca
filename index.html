@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="/icones/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
+<script>
+  // Modo offline do site (sw.js na raiz). Aberto como arquivo no aparelho, o jogo já funciona sem internet.
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {}));
+  }
+</script>
 <title>Entre Sombras</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
