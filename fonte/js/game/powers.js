@@ -17,7 +17,7 @@ const WALLS = (b) => ['predio', 'caixote', 'movel', 'muro', 'porta', 'poste'].in
 const DEFENSIVE = new Set(['escudo', 'barreira', 'grupo', 'reflexao', 'escudo_expansivo', 'repulsao']);
 const ATTACKS = new Set(['pulso', 'disparo', 'campo', 'explosao', 'arremesso', 'impulso', 'salto', 'projecao', 'investida', 'repulsao', 'contra', 'emboscada', 'infiltracao', 'investida_aerea']);
 const NEW_POWERS = ['projecao', 'prisao_energetica', 'repulsao', 'plataforma_energetica', 'escudo_expansivo', 'distorcao', 'investida'];
-const NEW_POWER_SET = new Set([...NEW_POWERS, 'catapulta', 'trampolim', 'estilhaco', 'teleporte_sombrio', 'correntes_sombra', 'clone_sombra', 'onda_escuridao']); // Atualização 8: sombras também
+const NEW_POWER_SET = new Set([...NEW_POWERS, 'catapulta', 'trampolim', 'estilhaco', 'teleporte_sombrio', 'correntes_sombra', 'clone_sombra', 'onda_escuridao', 'clarao', 'fio_luz', 'vagalumes']); // Atualização 8: sombras também
 const MAX_MULT = 3; // Atualização 7 (equilíbrio): teto dos multiplicadores somados
 
 // As combinações aparecem com nome e efeito no HUD pelo mesmo caminho dos combos da Atualização 4.
@@ -92,7 +92,7 @@ export class Powers {
       case 'escudo_expansivo': return this.toggleExpansive();
       case 'distorcao': return this.toggleDistort();
       case 'investida': return this.startCharge();
-      default: return this.game.sombras?.activate(id); // Atualização 8: poderes de sombra
+      default: return this.game.luz?.handles(id) ? this.game.luz.activate(id) : this.game.sombras?.activate(id); // Atualizações 8 e 9: poderes de sombra e de luz
     }
   }
   begin(id) {
@@ -850,6 +850,7 @@ export class Powers {
     this.updateDistort(dt);
     this.updateCharge(dt);
     this.game.sombras?.update(dt); // Atualização 8
+    this.game.luz?.update(dt); // Atualização 9
   }
   addAfterimage(p) { this.afterimages.push({ p: p.clone(), t: 0.35 }); }
 
@@ -860,7 +861,7 @@ export class Powers {
     if (id === 'plataforma_energetica') return !!this.stairs;
     if (id === 'prisao_energetica') return this.cages.size > 0;
     if (id === 'projecao') return this.waves.length > 0;
-    return this.game.sombras?.isActive(id) || false; // Atualização 8
+    return this.game.sombras?.isActive(id) || this.game.luz?.isActive(id) || false; // Atualizações 8 e 9
   }
   cancelAll() {
     const g = this.game;
@@ -873,6 +874,7 @@ export class Powers {
     this.setDistort(false);
     this.charge = null; this.comboWindowT = 0; this.revealAt = 0; this.fadeT = 0;
     this.game.sombras?.cancelAll(); // Atualização 8
+    this.game.luz?.cancelAll(); // Atualização 9
   }
   // Novo poder liberado pela árvore: vai para a segunda barra (tecla Y)
   grant(id) {

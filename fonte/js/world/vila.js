@@ -309,17 +309,21 @@ export function buildVila(game) {
   colliders.add(-22, 0, -87, 22, 10.6, -73, 'predio');
   // portão fechado
   const gateMat = toonK('metal', '#3b3f4f');
-  for (let x = -5; x <= 5; x += 0.5) add(new THREE.Mesh(B(0.08, 2.4, 0.08), gateMat), x, 1.2, -64, false);
-  add(new THREE.Mesh(B(10.2, 0.12, 0.12), gateMat), 0, 2.3, -64, false);
-  colliders.add(-6, 0, -64.3, 6, 2.6, -63.7, 'cerca');
+  // Atualização 9: o portão corre para o lado quando as aulas voltam (Capítulo 2)
+  const gate = new THREE.Group(); gate.userData.dynamic = true; root.add(gate);
+  const gatePart = (m, x, y, z) => { m.position.set(x, y, z); m.receiveShadow = true; gate.add(m); };
+  for (let x = -5; x <= 5; x += 0.5) gatePart(new THREE.Mesh(B(0.08, 2.4, 0.08), gateMat), x, 1.2, -64);
+  gatePart(new THREE.Mesh(B(10.2, 0.12, 0.12), gateMat), 0, 2.3, -64);
+  const gateBox = colliders.add(-6, 0, -64.3, 6, 2.6, -63.7, 'cerca');
   for (let s of [-1, 1]) { add(new THREE.Mesh(B(30, 2.2, 0.4), toonK('tijolo', '#cfc6b6')), s * 21, 1.1, -64); colliders.add(s > 0 ? 6 : -36, 0, -64.3, s > 0 ? 36 : -6, 2.2, -63.7, 'muro'); }
   interactables.push({ id: 'placa_escola', nome: 'Ler aviso no portão', pos: new THREE.Vector3(0, 0, -62.6), raio: 2.5, ativo: true });
-  map.push({ tipo: 'escola', x: 0, z: -80, w: 44, d: 14, cor: '#e8dcc8', nome: 'Escola Horizonte (Cap. 2)' });
+  map.push({ tipo: 'escola', x: 0, z: -80, w: 44, d: 14, cor: '#e8dcc8', nome: 'Escola Horizonte' });
   blocked.push([0, -76, 80, 30]);
 
   // ---------- Limites do bairro: cerca viva ----------
   const hedge = toonK('folhagem', '#2f5a3a');
-  [[0, -93, 190, 2], [0, 93, 190, 2], [-93, 0, 2, 190], [93, 0, 2, 190]].forEach(([x, z, w, d]) => {
+  // Atualização 9: a cerca abre no fim da avenida (sul, para o Parque das Garças) e no fim da rua (leste, para o Centro)
+  [[0, -93, 190, 2], [-50.25, 93, 89.5, 2], [50.25, 93, 89.5, 2], [-93, 0, 2, 190], [93, -50.25, 2, 89.5], [93, 50.25, 2, 89.5]].forEach(([x, z, w, d]) => {
     add(new THREE.Mesh(B(w, 2.4, d), hedge), x, 1.2, z);
     colliders.add(x - w / 2, 0, z - d / 2, x + w / 2, 30, z + d / 2, 'limite');
   });
@@ -350,6 +354,7 @@ export function buildVila(game) {
     const w = 10 + rng() * 18, h = 20 + rng() * (a > 4 && a < 5.6 ? 110 : 55);
     const m = new THREE.Mesh(B(w, h, w), cityMat);
     m.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+    if (Math.abs(m.position.x) < 75 && m.position.z > 0 && m.position.z < 235) m.position.z = 235 + (r - 175) * 0.5; // Atualização 9: longe do parque
     root.add(m);
   }
   const tower = add(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 4, 150, 6), new THREE.MeshBasicMaterial({ color: 0x2a2840 })), 60, 75, -230, false, false);
@@ -390,6 +395,7 @@ export function buildVila(game) {
       shutter.position.y = open ? 6.6 : 2.3; shutter.scale.y = open ? 0.15 : 1;
       readerLed.material = glow(open ? '#7ee0a3' : '#ff3d6e', 1.6);
     },
+    setGateOpen(open) { gateBox.ativo = !open; gate.position.set(open ? 10.6 : 0, 0, open ? -0.45 : 0); }, // Atualização 9
     setMonitor(k) { monitorMat.color.set(0x4ff7e6).multiplyScalar(1.1 + k * 2); },
     galpao: { GX, GZ },
     setTransmitterOn(on) { tLight.visible = on; signalRing.visible = on; tPanel.material.color.set(on ? 0x4ff7e6 : 0x222831); },

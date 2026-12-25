@@ -76,6 +76,12 @@ export const ICONS = {
   controle: '<path d="M4 16c3-6 13-6 16 0"/><path d="M12 4v6M9 7l3-3 3 3"/><circle cx="12" cy="16" r="1.5"/>',
   impulsoAr: '<path d="M4 18l12-12M10 6h6v6"/><path d="M3 21h4"/>',
   exploracao: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><path d="M19 3v4M17 5h4"/>',
+  // Atualização 9: poderes de luz (Capítulo 2)
+  lz_clarao: '<path d="M4 12L20 4M4 12l17-3M4 12h17M4 12l17 3M4 12l16 8"/><circle cx="4" cy="12" r="1.8"/>',
+  lz_fio: '<path d="M4 21c1-7 5-12 13-15"/><path d="M14 3l5 2-2 5"/><circle cx="4" cy="21" r="1.5"/><path d="M9 21h12v-7"/>',
+  lz_aurora: '<path d="M5 18c0-6 2-6 2-12M10 18c0-6 2-7 2-14M15 18c0-6 2-6 2-12"/><path d="M3 21h18"/>',
+  lz_bolha: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M6.5 8.5a6.5 6.5 0 0 1 2-2"/>',
+  lz_vagalumes: '<circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="7" r="1.5"/><circle cx="19" cy="8" r="1.5"/><circle cx="12" cy="20" r="1.5"/><path d="M5 11a7.5 7.5 0 0 0 4 6.5M19 12a7.5 7.5 0 0 1-4 5.5M8 5.5a7.5 7.5 0 0 1 8 0" stroke-dasharray="1.5 2"/>',
   // Atualização 8: poderes de sombra (Capítulo 3)
   sh_teleporte: '<circle cx="6" cy="16" r="2.5" stroke-dasharray="1.5 1.5"/><circle cx="18" cy="8" r="2.5"/><path d="M8 14c2-4 5-6 8-6"/><path d="M14 6l2 2-2 2"/>',
   sh_correntes: '<ellipse cx="7" cy="12" rx="3" ry="2" transform="rotate(-35 7 12)"/><ellipse cx="12" cy="9" rx="3" ry="2" transform="rotate(-35 12 9)"/><ellipse cx="17" cy="6" rx="3" ry="2" transform="rotate(-35 17 6)"/><path d="M4 21h16"/>',
@@ -85,7 +91,7 @@ export const ICONS = {
 // Atualização 7: pequena demonstração animada (só CSS) de cada poder no menu
 const DEMO_KIND = { pulso: 'proj', disparo: 'proj', projecao: 'proj', explosao: 'proj', arremesso: 'proj', campo: 'ring', repulsao: 'ring',
   escudo: 'dome', grupo: 'dome', escudo_expansivo: 'dome', reflexao: 'dome', barreira: 'wall', impulso: 'dash', investida: 'dash', salto: 'dash',
-  prisao: 'cage', prisao_energetica: 'cage', teleporte_sombrio: 'dash', correntes_sombra: 'cage', clone_sombra: 'invis', onda_escuridao: 'ring', plataforma: 'stairs', plataforma_energetica: 'stairs', invisibilidade: 'invis', distorcao: 'invis', flutuacao: 'float' };
+  prisao: 'cage', prisao_energetica: 'cage', clarao: 'proj', fio_luz: 'dash', aurora: 'dome', bolha_lenta: 'cage', vagalumes: 'ring', teleporte_sombrio: 'dash', correntes_sombra: 'cage', clone_sombra: 'invis', onda_escuridao: 'ring', plataforma: 'stairs', plataforma_energetica: 'stairs', invisibilidade: 'invis', distorcao: 'invis', flutuacao: 'float' };
 const demoFor = (a) => a.passivo ? '' : `<div class="demo demo-${DEMO_KIND[a.id] || 'ring'}" aria-hidden="true"><i class="d-hero"></i><i class="d-fx"></i><i class="d-fx2"></i><i class="d-foe"></i><span>Demonstração</span></div>`;
 const icon = (id, size = 26) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[id] || ''}</svg>`;
 
@@ -471,7 +477,7 @@ export class UI {
       }).join('')}</div>`;
     }
     if (this.tab === 'mapa') {
-      el.innerHTML = `<div class="maphead"><div class="seg"><button class="${this.mapMode === 'bairro' ? 'on' : ''}" data-mm="bairro">Vila Jacarandá</button>${this.centroAberto() ? `<button class="${this.mapMode === 'centro' ? 'on' : ''}" data-mm="centro">Centro</button>` : ''}<button class="${this.mapMode === 'cidade' ? 'on' : ''}" data-mm="cidade">${CITY_NAME}</button></div>
+      el.innerHTML = `<div class="maphead"><div class="seg"><button class="${this.mapMode === 'bairro' ? 'on' : ''}" data-mm="bairro">Vila Jacarandá</button>${this.parqueAberto() ? `<button class="${this.mapMode === 'parque' ? 'on' : ''}" data-mm="parque">Parque</button>` : ''}${this.centroAberto() ? `<button class="${this.mapMode === 'centro' ? 'on' : ''}" data-mm="centro">Centro</button>` : ''}<button class="${this.mapMode === 'cidade' ? 'on' : ''}" data-mm="cidade">${CITY_NAME}</button></div>
       <span class="legend"><i class="lg-you"></i>Você <i class="lg-obj"></i>Objetivo rastreado <i class="lg-mis"></i>Missão disponível <i class="lg-ev"></i>Chamado <i class="lg-npc"></i>Pessoas <i class="lg-enemy"></i>Inimigos</span></div>
       <div class="mapwrap"><canvas id="bigmap"></canvas><div id="region-info"></div></div>`;
       el.querySelectorAll('[data-mm]').forEach(b => b.addEventListener('click', () => { this.mapMode = b.dataset.mm; this.renderTab(); }));
@@ -479,7 +485,7 @@ export class UI {
       const cv = $('bigmap');
       cv.addEventListener('click', (e) => this.mapClick(e));
       this.drawBigMap();
-      this.showRegion(this.mapMode === 'centro' ? REGIONS.find(r => r.id === 'centro') : REGIONS[0]); // Atualização 8
+      this.showRegion(['centro', 'parque'].includes(this.mapMode) ? REGIONS.find(r => r.id === this.mapMode) : REGIONS[0]); // Atualização 8
     }
   }
 
@@ -733,6 +739,8 @@ export class UI {
     ctx.fillStyle = '#1d2a26'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#243a30'; ctx.fillRect(X(-92), Y(-92), 184 * scale, 184 * scale);
     if (g.centro) { ctx.fillStyle = '#34323f'; ctx.fillRect(X(96), Y(-41), 104 * scale, 82 * scale); } // Atualização 8: Centro
+    if (g.parque) { ctx.fillStyle = '#2f5038'; ctx.fillRect(X(-52), Y(94), 104 * scale, 112 * scale); } // Atualização 9: Parque das Garças
+    for (const s of map) if (s.tipo === 'lago') { ctx.fillStyle = '#3f7f9e'; ctx.beginPath(); ctx.ellipse(X(s.x), Y(s.z), s.rx * scale, s.rz * scale, 0, 0, 7); ctx.fill(); }
     for (const s of map) if (s.tipo === 'rua') { ctx.fillStyle = '#4a4560'; ctx.fillRect(X(s.x - s.w / 2), Y(s.z - s.d / 2), s.w * scale, s.d * scale); }
     for (const s of map) {
       if (s.tipo === 'praca') { ctx.fillStyle = '#6b5a8a'; ctx.beginPath(); ctx.arc(X(s.x), Y(s.z), s.r * scale, 0, 7); ctx.fill(); }
@@ -819,12 +827,19 @@ export class UI {
     if (this.mapMode === 'bairro') {
       const scale = Math.min(W, H) / 196;
       this.drawWorld(ctx, W, H, 0, 0, scale, { labels: true });
-    } else if (this.mapMode === 'centro') this.drawWorld(ctx, W, H, 147, 0, Math.min(W / 112, H / 88), { labels: true }); // Atualização 8
+    } else if (this.mapMode === 'parque') this.drawWorld(ctx, W, H, 0, 150, Math.min(W / 112, H / 118), { labels: true }); // Atualização 9
+    else if (this.mapMode === 'centro') this.drawWorld(ctx, W, H, 147, 0, Math.min(W / 112, H / 88), { labels: true }); // Atualização 8
     else this.drawCity(ctx, W, H);
   }
 
   // Atualização 8: o Centro aparece no mapa quando o Capítulo 3 começa
   centroAberto() { const st = this.game.state; return st.regiao === 'centro' || !!st.missoes?.q1 || !!st.flags?.inicio_cap3; }
+  // Atualização 9: escola, parque e base abrem com o Capítulo 2
+  parqueAberto() { const st = this.game.state; return !!st.missoes?.r2 || st.regiao === 'parque'; }
+  regiaoAberta(id) {
+    const st = this.game.state;
+    return { escola: !!st.flags?.escola_aberta, parque: this.parqueAberto(), base: !!st.flags?.base_ativa, centro: this.centroAberto() }[id] || false;
+  }
   drawCity(ctx, W, H) {
     ctx.fillStyle = '#141024'; ctx.fillRect(0, 0, W, H);
     // rio e trilhos
@@ -832,7 +847,7 @@ export class UI {
     ctx.strokeStyle = '#3a3350'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(0, H * 0.9); ctx.lineTo(W, H * 0.62); ctx.stroke(); ctx.setLineDash([]);
     for (const rg of REGIONS) {
       const x = rg.mapa.x / 100 * W, y = rg.mapa.y / 100 * H, w = rg.mapa.w / 100 * W, h = rg.mapa.h / 100 * H;
-      const aberta = rg.desbloqueada || (rg.id === 'centro' && this.centroAberto()); // Atualização 8
+      const aberta = rg.desbloqueada || this.regiaoAberta(rg.id); // Atualizações 8 e 9
       ctx.globalAlpha = aberta ? 0.9 : 0.35; ctx.fillStyle = rg.cor;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 8) : ctx.rect(x, y, w, h); ctx.fill();
       ctx.globalAlpha = 1;
@@ -845,12 +860,13 @@ export class UI {
       ctx.font = '700 13px Outfit, system-ui, sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(rg.nome, x + 8, y + 19);
       ctx.font = '500 11px Outfit, system-ui, sans-serif';
-      ctx.fillText(rg.desbloqueada ? 'Você está aqui' : aberta ? 'Capítulo 3 · aberto' : `Capítulo ${rg.capitulo}`, x + 8, y + 34);
+      ctx.fillText(rg.desbloqueada ? (this.game.player.pos.x > 95 || this.game.player.pos.z > 95 ? 'Aberta' : 'Você está aqui') : aberta ? `Capítulo ${rg.capitulo} · ${rg.capitulo === 3 ? 'aberto' : 'aberta'}` : `Capítulo ${rg.capitulo}`, x + 8, y + 34);
     }
     const v = REGIONS[0].mapa;
     const p = this.game.player.pos;
     let px = (v.x + (p.x + 92) / 184 * v.w) / 100 * W, py = (v.y + (p.z + 92) / 184 * v.h) / 100 * H;
     if (p.x > 95) { const cm = REGIONS.find(r => r.id === 'centro').mapa; px = (cm.x + (p.x - 96) / 104 * cm.w) / 100 * W; py = (cm.y + (p.z + 41) / 82 * cm.h) / 100 * H; } // Atualização 8
+    if (p.z > 95) { const pm = REGIONS.find(r => r.id === (p.z > 170 ? 'base' : 'parque')).mapa; px = (pm.x + (p.x + 52) / 104 * pm.w) / 100 * W; py = (pm.y + (p.z > 170 ? (p.z - 170) / 36 : (p.z - 94) / 76) * pm.h) / 100 * H; } // Atualização 9
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill();
     ctx.strokeStyle = '#b388ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, 9 + Math.sin(performance.now() / 300) * 2, 0, 7); ctx.stroke();
   }
@@ -878,7 +894,7 @@ function statName(k) {
     multCorrida: 'Dreno ao correr ×', raio: 'Raio', empurrao: 'Empurrão', largura: 'Largura', altura: 'Altura', duracao: 'Duração (s)', resistencia: 'Resistência',
     maximo: 'Máximo', tamanho: 'Tamanho', mantemInvisivel: 'Ataca sem revelar', velocidade: 'Velocidade', atraso: 'Atraso (s)', forca: 'Força do arremesso',
     distancia: 'Distância', reducaoDreno: 'Menos dreno', multAndar: 'Dreno andando ×', invisivel: 'Barulho invisível ×', visivel: 'Barulho visível ×', ganho: 'Energia/s parada',
-    derrubar: 'Derrubada (s)', degraus: 'Degraus', alturaMax: 'Altura máx. (m)', visao: 'Visão inimiga ×', alerta: 'Alerta inimigo ×', mira: 'Erro na mira +', janela: 'Janela de combo (s)' })[k] || k;
+    derrubar: 'Derrubada (s)', degraus: 'Degraus', alturaMax: 'Altura máx. (m)', visao: 'Visão inimiga ×', alerta: 'Alerta inimigo ×', mira: 'Erro na mira +', janela: 'Janela de combo (s)', atordoa: 'Atordoa (s)', cegueira: 'Ofusca (s)', cura: 'Cura/s', ritmo: 'Ritmo do tempo ×', quantidade: 'Quantidade', intervalo: 'Intervalo (s)' })[k] || k;
 }
 
 export { apply };

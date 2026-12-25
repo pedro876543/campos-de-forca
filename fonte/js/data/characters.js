@@ -18,6 +18,8 @@ export const CHARACTERS = {
     bio: 'Conserta qualquer coisa que tenha fio. Fala rápido, ri alto e jura que vai ter um canal de ciência famoso.',
     visual: { pele: '#8d5a3b', cabelo: '#111', estiloCabelo: 'cacheado', blusa: '#f2a03d', calca: '#2e3d55', tenis: '#d33b3b', oculos: true, altura: 0.98 },
     pos: [-9, -9], rot: 3.4,
+    // Atualização 9: durante o Capítulo 2 ele vai para o parque e depois para a base
+    postos: [{ se: { flag: 'caio_base' }, pos: [4, 177], rot: Math.PI }, { se: { flag: 'caio_parque' }, pos: [-2.4, 114.6], rot: Math.PI }],
     dialogos: [{ id: 'caio_padrao' }],
   },
   ilda: {
@@ -48,6 +50,22 @@ export const CHARACTERS = {
     visual: { pele: '#a8714f', cabelo: '#3a2116', estiloCabelo: 'longo', blusa: '#c9a24a', calca: '#2c3346', tenis: '#8a3b3b', oculos: true, altura: 1.02 },
     pos: [124, 9.5], rot: 2.4,
     dialogos: [{ id: 'lara_padrao' }],
+  },
+  // Atualização 9: Capítulo 2 (Escola Horizonte)
+  nina: {
+    nome: 'Nina', papel: 'Colega de turma, Clube de Robótica', cor: '#ffb347', relacao: true,
+    bio: 'Presidente, tesoureira e única integrante do Clube de Robótica. Constrói tudo com sucata e dá nome a todos os robôs.',
+    visual: { pele: '#6b4028', cabelo: '#1a1010', estiloCabelo: 'tranca', blusa: '#2fa58c', calca: '#3a3f58', tenis: '#ffb347', oculos: true, altura: 0.95 },
+    pos: [-31, -73.6], rot: 0,
+    dialogos: [{ id: 'nina_padrao' }],
+  },
+  otavio: {
+    nome: 'Professor Otávio', papel: 'Professor novo de Física', cor: '#9fb4ff', relacao: true,
+    bio: 'Chegou no meio do ano, faz perguntas demais e carrega um medidor de luz no bolso do paletó. Ninguém sabe onde ele dava aula antes.',
+    visual: { pele: '#c49a78', cabelo: '#8a8a92', estiloCabelo: 'curto', blusa: '#4b4f6b', calca: '#2b2d3a', tenis: '#3a2a1e', oculos: true, altura: 1.07 },
+    pos: [9, -70.6], rot: 0,
+    postos: [{ se: { flag: 'otavio_lab' }, pos: [-30.6, -84.8], rot: 0 }],
+    dialogos: [{ id: 'otavio_padrao' }],
   },
 };
 

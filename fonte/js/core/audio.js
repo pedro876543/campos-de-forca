@@ -115,6 +115,13 @@ export class Audio {
       case 'sombraCorrente': for (let i = 0; i < 6; i++) this.noise({ t: 0.05, g: 0.1, f: 2600 + i * 300, type: 'highpass', delay: i * 0.05 }); this.tone({ f: 110, f2: 70, t: 0.45, type: 'square', g: 0.06 }); break;
       case 'sombraClone': this.tone({ f: 330, f2: 220, t: 0.5, type: 'triangle', g: 0.07, q: 4 }); this.tone({ f: 335, f2: 225, t: 0.5, type: 'triangle', g: 0.05, delay: 0.06 }); this.noise({ t: 0.4, g: 0.08, f: 400 }); break;
       case 'sombraOnda': this.tone({ f: 70, f2: 35, t: 0.7, type: 'sawtooth', g: 0.16, q: 1 }); this.noise({ t: 0.6, g: 0.2, f: 350 }); this.tone({ f: 600, f2: 120, t: 0.4, type: 'sine', g: 0.05 }); break;
+      // Atualização 9: poderes de luz
+      case 'luzClarao': [1047, 1319, 1568, 2093].forEach((f, i) => this.tone({ f, f2: f * 1.5, t: 0.35, type: 'triangle', g: 0.05, delay: i * 0.02 })); this.noise({ t: 0.3, g: 0.16, f: 5200, type: 'highpass' }); break;
+      case 'luzFio': this.tone({ f: 500, f2: 1900, t: 0.18, type: 'sawtooth', g: 0.05, q: 3 }); this.noise({ t: 0.22, g: 0.1, f: 3000, type: 'highpass' }); this.tone({ f: 240, f2: 480, t: 0.3, type: 'sine', g: 0.07, delay: 0.1 }); break;
+      case 'luzAurora': [392, 494, 587, 784].forEach((f, i) => this.tone({ f, t: 1.1, type: 'sine', g: 0.05, delay: i * 0.12 })); break;
+      case 'luzBolha': this.tone({ f: 900, f2: 180, t: 0.7, type: 'sine', g: 0.09 }); this.tone({ f: 450, f2: 90, t: 0.8, type: 'triangle', g: 0.06, delay: 0.08 }); break;
+      case 'luzVagalumes': [1319, 1568, 1976, 2349].forEach((f, i) => this.tone({ f, t: 0.18, type: 'sine', g: 0.05, delay: i * 0.07 })); break;
+      case 'luzPicada': this.tone({ f: 2100, f2: 1200, t: 0.1, type: 'triangle', g: 0.035 }); break;
       case 'combinacao': [523, 784, 1046, 1318].forEach((f, i) => this.tone({ f, t: 0.3, type: 'triangle', g: 0.05, delay: i * 0.05 })); break;
       case 'disruptor': this.tone({ f: 60, f2: 400, t: 0.8, type: 'sawtooth', g: 0.12, q: 2 }); this.noise({ t: 0.7, g: 0.2, f: 1500 }); break;
       case 'tempestade': this.tone({ f: 500, f2: 250, t: 0.3, type: 'square', g: 0.06 }); break;

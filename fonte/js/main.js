@@ -28,6 +28,8 @@ import { Graphics } from './render/graficos.js'; // Atualização 5
 import { buildArena } from './world/arena.js';
 import { Sombras } from './game/sombras.js';
 import { buildCentro } from './world/centro.js';
+import { Luz, LIGHT_POWERS } from './game/luz.js'; // Atualização 9
+import { buildParque } from './world/parque.js';
 import { DIFFICULTY } from './data/combat.js';
 
 const $ = (s) => document.getElementById(s);
@@ -57,6 +59,7 @@ class Game {
     this.props = new MissionProps(this);
     this.arena = buildArena(this); // Atualização 4: Pátio de Testes do Véu
     this.centro = buildCentro(this); // Atualização 8: Centro de Nova Aurora (Capítulo 3)
+    this.parque = buildParque(this); // Atualização 9: Parque das Garças, Observatório e Bloco de Ciências (Capítulo 2)
     this.world.interactables.forEach(i => { i.padrao = i.ativo; });
     this.player = new Player(this);
     this.camRig = new CameraRig(this);
@@ -68,6 +71,7 @@ class Game {
     this.powers = new Powers(this); // Atualização 7: poderes novos, talentos e combinações
     this.evolution = new Evolution(this); // Atualização 7: energia avançada, modificadores e visual
     this.sombras = new Sombras(this); // Atualização 8: poderes de sombra (Capítulo 3)
+    this.luz = new Luz(this); // Atualização 9: poderes de luz (Capítulo 2)
     this.npcs = new NPCs(this);
     this.missions = new Missions(this);
     this.dialogue = new Dialogue(this);
@@ -87,6 +91,13 @@ class Game {
         if (r.desmaiados === 0) apply(this, [{ tipo: 'flag', id: 'praca_perfeita', valor: true }]);
       }
       if (o.id === 'galpao') this.setSensors(false);
+      // Atualização 9: alunos no pátio da escola
+      if (o.id === 'alunos' && m.id === 'r1') {
+        const r = this.npcs.releaseCivilians();
+        this.state.estatisticas.civisSalvos += r.salvos;
+        if (r.salvos) addXP(this, r.salvos * XP_VALUES.civil, 'Civis resgatados');
+        this.ui.toast(r.desmaiados === 0 ? 'Todos os alunos estão a salvo!' : `${r.salvos} alunos a salvo, ${r.desmaiados} desmaiaram com o susto.`, r.desmaiados ? 'info' : 'bom');
+      }
       // Atualização 8: funcionários do Banco Aurora
       if (o.id === 'refens' && m.id === 'q2') {
         const r = this.npcs.releaseCivilians();
@@ -169,19 +180,47 @@ class Game {
     setTimeout(() => this.ui.hint('WASD para andar, Shift para correr, Espaço para pular. Clique na tela para girar a câmera com o mouse.'), 900);
   }
 
-  // Atualização 8: começar direto no Capítulo 3. O Capítulo 1 conta como concluído (o Capítulo 2 ainda não existe),
+  // Atualização 9: começar direto no Capítulo 2. O Capítulo 1 conta como concluído, com os poderes da história e nível 6.
+  newGameChapter2() {
+    const st = this.state = newState();
+    this.resetWorld();
+    this.skipMissions(['p1', 'p2', 'p3', 'p4', 'm1', 'p5']);
+    Object.assign(st.flags, { capitulo1: true, operacao_noturna: true, galpao_aberto: true, inicio_cap2: true });
+    const p = st.player, lv = 6;
+    p.nivel = lv; p.xp = XP_TABLE[lv];
+    p.pontos = (lv - 1) + 1 + 4; // pontos dos níveis (+1 do marco do nível 5) e das missões do Capítulo 1
+    p.energiaMax = p.energia = 100 + (lv - 1) * 6; p.vidaMax = p.vida = 100 + (lv - 1) * 8; p.moedas = 90;
+    st.inventario = { caderno: 1, barra_turbo: 2, curativo: 2, cartao_veu: 1, pendrive: 1 };
+    st.afinidade.caio = 70; st.afinidade.helena = 60;
+    this.progress.sync(); this.progress.restore(); this.evolution.init();
+    this.player.pos.set(0, 0, -48); this.player.rot = Math.PI; this.camRig.yaw = 0; this.camRig.pitch = 0.3;
+    this.stage.setTime('dia', true);
+    this.startPlaying();
+    this.missions.boot(false);
+    this.missions.known = new Set(this.missions.available().map(m => m.id));
+    setTimeout(() => { if (this.playing && !this.missions.s.r1) this.missions.start('r1'); }, 1400);
+    setTimeout(() => this.ui.hint('Você começou no Capítulo 2: tem pontos de habilidade guardados (U). Os poderes de luz vão para a barra 2 (Y).'), 6000);
+  }
+  // marca missões como concluídas e libera os poderes que elas dão
+  skipMissions(ids) {
+    const st = this.state;
+    for (const id of ids) st.missoes[id] = { estado: 'concluida', obj: this.missions.get(id).objetivos.length, prog: this.missions.freshProg() };
+    for (const a of ABILITIES) if (a.desbloqueio !== 'arvore' && !st.desbloqueados.includes(a.id) && this.missions.status(a.desbloqueio) === 'concluida') st.desbloqueados.push(a.id);
+  }
+
+  // Atualização 8: começar direto no Capítulo 3. Os Capítulos 1 e 2 contam como concluídos (Atualização 9),
   // com os poderes da história, nível 8 e pontos guardados para gastar na árvore.
   newGameChapter3() {
     const st = this.state = newState();
     this.resetWorld();
-    for (const id of ['p1', 'p2', 'p3', 'p4', 'm1', 'p5']) st.missoes[id] = { estado: 'concluida', obj: this.missions.get(id).objetivos.length, prog: this.missions.freshProg() };
-    Object.assign(st.flags, { capitulo1: true, operacao_noturna: true, galpao_aberto: true, inicio_cap3: true });
-    for (const a of ABILITIES) if (a.desbloqueio !== 'arvore' && !st.desbloqueados.includes(a.id) && this.missions.status(a.desbloqueio) === 'concluida') st.desbloqueados.push(a.id);
+    this.skipMissions(['p1', 'p2', 'p3', 'p4', 'm1', 'p5', 'r1', 'r2', 'r3', 'r4']);
+    Object.assign(st.flags, { capitulo1: true, operacao_noturna: true, galpao_aberto: true, inicio_cap3: true, capitulo2: true, escola_aberta: true, base_ativa: true });
+    LIGHT_POWERS.forEach((id, i) => { st.loadoutAlt[i] = id; }); // Atualização 9: poderes do Capítulo 2 na barra 2 (sobram 4 espaços para os de sombra)
     const p = st.player, lv = 8;
     p.nivel = lv; p.xp = XP_TABLE[lv];
     p.pontos = (lv - 1) + 1 + 4; // pontos dos níveis (+1 do marco do nível 5) e das missões do Capítulo 1
     p.energiaMax = p.energia = 100 + (lv - 1) * 6; p.vidaMax = p.vida = 100 + (lv - 1) * 8; p.moedas = 120;
-    st.inventario = { caderno: 1, barra_turbo: 2, curativo: 2, cartao_veu: 1, pendrive: 1 };
+    st.inventario = { caderno: 1, barra_turbo: 2, curativo: 2, cartao_veu: 1, pendrive: 1, diario_pai: 1, chave_pendrive: 1 };
     st.afinidade.caio = 70; st.afinidade.helena = 60;
     st.tempo = 'entardecer'; st.regiao = 'centro';
     this.progress.sync(); this.progress.restore(); this.evolution.init();
@@ -281,7 +320,7 @@ class Game {
 
   useInteractable(it) {
     const s = this.state;
-    if (it.id === 'casa') {
+    if (it.id === 'casa' || it.id === 'base_descanso') {
       s.player.vida = s.player.vidaMax; s.player.energia = s.player.energiaMax;
       this.abilities.cancelAll();
       this.audio.play('item');
@@ -289,7 +328,11 @@ class Game {
       this.ui.toast('Você descansou um pouco. Vida e energia restauradas, jogo salvo.', 'bom');
       return;
     }
+    if (it.id === 'placa_escola' && s.flags.escola_aberta) { this.ui.banner('Escola Horizonte', '"Aulas normais. Clube de Robótica: Bloco de Ciências, à esquerda. Traga biscoito."'); return; } // Atualização 9
     if (it.id === 'placa_escola') { this.ui.banner('Escola Horizonte', '"Volta às aulas na segunda-feira." O dia a dia escolar chega no Capítulo 2.'); return; }
+    // Atualização 9: a base no Observatório
+    if (it.id === 'base_casos') { this.audio.play('ui'); this.ui.openMenu('missoes'); return; }
+    if (it.id === 'base_treino') { this.audio.play('ui'); this.ui.openMenu('progressao'); return; }
     if (it.eco) {
       it.ativo = false; it.mesh.visible = false;
       s.ecos.push(it.id);
@@ -356,10 +399,12 @@ class Game {
     this.world.interactables.forEach(it => { if (it.eco && it.ativo) it.mesh.visible = !it.soInvisivel || this.abilities.invisible; });
 
     if (!!f.galpao_aberto !== !!this.doorOpen) { this.doorOpen = !!f.galpao_aberto; this.world.setDoorOpen(this.doorOpen); }
+    if (!!f.escola_aberta !== !!this.gateOpen) { this.gateOpen = !!f.escola_aberta; this.world.setGateOpen(this.gateOpen); } // Atualização 9
     this.beaconT = (this.beaconT || 0) - dt;
     if (this.beaconT <= 0 && this.playing) { this.beaconT = 0.5; this.props.syncBeacons(this.missions.available().filter(m => m.inicio === 'local')); }
     this.props.update(sim ? dt : 0, this.time);
     this.centro?.update(sim ? dt : 0, this.time); // Atualização 8
+    this.parque?.update(sim ? dt : 0, this.time); // Atualização 9
     this.world.update(this.time);
     this.particles.update(sdt);
     this.fx.update(sdt);
@@ -475,6 +520,12 @@ class Game {
       this.newGame();
     });
     click('btn-continue', () => this.loadGame());
+    // Atualização 9: começar direto no Capítulo 2 (pede confirmação se já existe um save)
+    click('btn-cap2', () => {
+      if (Save.exists() && !this.confirmCap2) { this.confirmCap2 = true; $('btn-cap2').textContent = 'Substituir o save atual? Clique de novo'; setTimeout(() => { this.confirmCap2 = false; $('btn-cap2').textContent = 'Começar no Capítulo 2'; }, 3000); return; }
+      this.confirmCap2 = false; $('btn-cap2').textContent = 'Começar no Capítulo 2';
+      this.newGameChapter2();
+    });
     // Atualização 8: começar direto no Capítulo 3 (pede confirmação se já existe um save)
     click('btn-cap3', () => {
       if (Save.exists() && !this.confirmCap3) { this.confirmCap3 = true; $('btn-cap3').textContent = 'Substituir o save atual? Clique de novo'; setTimeout(() => { this.confirmCap3 = false; $('btn-cap3').textContent = 'Começar no Capítulo 3'; }, 3000); return; }

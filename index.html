@@ -44,6 +44,8 @@ button{font:inherit;color:inherit}
 .title-card h1 span{display:block;color:var(--violet);-webkit-text-stroke:0}
 .title-card p.tag{font-size:17px;color:#e6dcff;max-width:440px;margin:14px 0 22px}
 .title-actions{display:flex;gap:10px;flex-wrap:wrap}
+/* Atualização 9: com o botão do Capítulo 2, o título precisa caber no celular deitado */
+@media(max-height:460px){.title-card h1{font-size:clamp(40px,17vh,64px)}.title-card p.tag{font-size:14px;margin:8px 0 12px}.title-card .kicker{margin:0 0 4px}.title-actions{gap:8px}.title-actions .btn{padding:8px 14px;font-size:14px}}
 #save-info{font-size:13px;color:var(--mute);margin-top:10px;min-height:18px}
 #controls-panel,#pause-controls{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-width:560px}
 .keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:14px}
@@ -646,7 +648,8 @@ body.overload .bar.en i{background:linear-gradient(90deg,#ff3d6e,#ff9fb4);box-sh
     <div class="title-actions">
       <button class="btn" id="btn-continue" hidden>Continuar</button>
       <button class="btn" id="btn-new">Novo jogo</button>
-      <button class="btn ghost" id="btn-cap3" title="Pula para o Capítulo 3 no Centro, com os poderes do Capítulo 1 e nível 8">Começar no Capítulo 3</button>
+      <button class="btn ghost" id="btn-cap2" title="Pula para o Capítulo 2 na Escola Horizonte, com os poderes do Capítulo 1 e nível 6">Começar no Capítulo 2</button>
+      <button class="btn ghost" id="btn-cap3" title="Pula para o Capítulo 3 no Centro, com os poderes dos Capítulos 1 e 2 e nível 8">Começar no Capítulo 3</button>
       <button class="btn ghost" id="btn-controls">Controles</button>
       <button class="btn ghost" id="btn-settings">Configurações</button>
     </div>
@@ -801,7 +804,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   { const t = document.getElementById('controls-tpl'); ['controls-panel', 'pause-controls'].forEach(id => document.getElementById(id).appendChild(t.content.cloneNode(true))); }
 </script>
 <script>(() => {
-  // ../../mnt/attach/project-files/entre-sombras/js/core/util.js
+  // js/core/util.js
   var THREE = window.THREE;
   var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   var lerp = (a, b, t) => a + (b - a) * t;
@@ -842,7 +845,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/core/fx.js
+  // js/core/fx.js
   var gradientMap = null;
   function getGradient() {
     if (gradientMap) return gradientMap;
@@ -1134,7 +1137,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return s;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/world/models.js
+  // js/world/models.js
   var G_CACHE = /* @__PURE__ */ new Map();
   function gCached(k, f) {
     let g = G_CACHE.get(k);
@@ -1631,7 +1634,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return rig;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/characters.js
+  // js/data/characters.js
   var CHARACTERS = {
     violeta: {
       nome: "Violeta",
@@ -1660,6 +1663,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       visual: { pele: "#8d5a3b", cabelo: "#111", estiloCabelo: "cacheado", blusa: "#f2a03d", calca: "#2e3d55", tenis: "#d33b3b", oculos: true, altura: 0.98 },
       pos: [-9, -9],
       rot: 3.4,
+      // Atualização 9: durante o Capítulo 2 ele vai para o parque e depois para a base
+      postos: [{ se: { flag: "caio_base" }, pos: [4, 177], rot: Math.PI }, { se: { flag: "caio_parque" }, pos: [-2.4, 114.6], rot: Math.PI }],
       dialogos: [{ id: "caio_padrao" }]
     },
     ilda: {
@@ -1706,6 +1711,30 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       pos: [124, 9.5],
       rot: 2.4,
       dialogos: [{ id: "lara_padrao" }]
+    },
+    // Atualização 9: Capítulo 2 (Escola Horizonte)
+    nina: {
+      nome: "Nina",
+      papel: "Colega de turma, Clube de Robótica",
+      cor: "#ffb347",
+      relacao: true,
+      bio: "Presidente, tesoureira e única integrante do Clube de Robótica. Constrói tudo com sucata e dá nome a todos os robôs.",
+      visual: { pele: "#6b4028", cabelo: "#1a1010", estiloCabelo: "tranca", blusa: "#2fa58c", calca: "#3a3f58", tenis: "#ffb347", oculos: true, altura: 0.95 },
+      pos: [-31, -73.6],
+      rot: 0,
+      dialogos: [{ id: "nina_padrao" }]
+    },
+    otavio: {
+      nome: "Professor Otávio",
+      papel: "Professor novo de Física",
+      cor: "#9fb4ff",
+      relacao: true,
+      bio: "Chegou no meio do ano, faz perguntas demais e carrega um medidor de luz no bolso do paletó. Ninguém sabe onde ele dava aula antes.",
+      visual: { pele: "#c49a78", cabelo: "#8a8a92", estiloCabelo: "curto", blusa: "#4b4f6b", calca: "#2b2d3a", tenis: "#3a2a1e", oculos: true, altura: 1.07 },
+      pos: [9, -70.6],
+      rot: 0,
+      postos: [{ se: { flag: "otavio_lab" }, pos: [-30.6, -84.8], rot: 0 }],
+      dialogos: [{ id: "otavio_padrao" }]
     }
   };
   var EXTRAS = {
@@ -1722,7 +1751,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     [85, "Confidente"]
   ];
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/player.js
+  // js/game/player.js
   var GRAV = 22;
   var JUMP = 8.2;
   var WALK = 4.4;
@@ -2101,6 +2130,44 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           r.legR.rotation.x = 0.6 * k;
           break;
         }
+        // Atualização 9: poses dos poderes de luz
+        case "clarao": {
+          const k = Math.min(1, ab.poseT / 0.45);
+          r.armL.rotation.x = r.armR.rotation.x = -1.6;
+          r.armL.rotation.z = 0.2 + (1 - k) * 0.7;
+          r.armR.rotation.z = -0.2 - (1 - k) * 0.7;
+          r.body.rotation.x = -0.15 * (1 - k);
+          break;
+        }
+        case "fio":
+          r.armR.rotation.x = -2.5;
+          r.armR.rotation.z = -0.1;
+          r.armL.rotation.x = 0.5;
+          r.body.rotation.x = 0.2;
+          r.legL.rotation.x = 0.5;
+          r.legR.rotation.x = -0.4;
+          break;
+        case "aurora": {
+          const k = Math.min(1, ab.poseT / 0.7);
+          r.armL.rotation.x = r.armR.rotation.x = -0.5;
+          r.armL.rotation.z = 1.5 * (1 - k * 0.6);
+          r.armR.rotation.z = -1.5 * (1 - k * 0.6);
+          r.head.rotation.x = -0.25;
+          break;
+        }
+        case "bolha": {
+          const k = Math.min(1, ab.poseT / 0.5);
+          r.armR.rotation.x = -1.6;
+          r.armL.rotation.x = -1.2;
+          r.armL.rotation.z = -0.5 * k;
+          r.armR.rotation.z = 0.5 * k;
+          break;
+        }
+        case "vagalumes":
+          r.armR.rotation.x = -2.9;
+          r.armR.rotation.z = 0.25;
+          r.head.rotation.x = -0.35;
+          break;
         case "investida":
           r.body.rotation.x = 0.7;
           r.armR.rotation.x = -1.6;
@@ -2246,7 +2313,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/combat.js
+  // js/data/combat.js
   var DIFFICULTY = {
     facil: {
       nome: "Fácil",
@@ -2472,7 +2539,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   var DODGE = { duracao: 0.36, distancia: 5.6, invuln: 0.26, folego: 22, recarga: 0.42, janelaPerfeita: 0.18, janelaCombo: 0.7 };
   var SHIELD = { estabilidade: 100, regen: 22, atrasoRegen: 1.1, sobrecarga: 0.3, quebraRecarga: 3.2, atordoaQuebra: 0.7, custoBloqueio: 2, multConsecutivo: 0.45, janelaConsecutivo: 1.6, janelaContra: 1.1, reembolsoPerfeito: 6 };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/enemies.js
+  // js/data/enemies.js
   var ENEMY_TYPES = {
     sentinela: {
       nome: "Sentinela",
@@ -2539,7 +2606,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     descricao: BOSSES.vx9.titulo
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/missions.js
+  // js/data/missions.js
   var CATEGORIES = {
     principal: { nome: "Principal", cor: "#ffc977" },
     secundaria: { nome: "Secundária", cor: "#7ee0c3" },
@@ -2548,6 +2615,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     evento: { nome: "Evento", cor: "#ff7a95" }
   };
   var TERRENO = { x: 66, z: 80 };
+  var ALTOS_PARQUE = [
+    { nome: "Telhado do coreto", x: 0, z: 122, r: 4.5, yMin: 4.2 },
+    { nome: "Parede de escalada", x: 32, z: 143, r: 5.5, yMin: 6.8 },
+    { nome: "Pedra da Garça", x: -40.9, z: 155.4, r: 3.5, yMin: 5.4 },
+    { nome: "Telhado do Observatório", x: 0, z: 182, r: 14, yMin: 6.2 }
+  ];
   var MISSIONS = [
     // ===================== PRINCIPAIS =====================
     {
@@ -3275,6 +3348,325 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }],
       recompensas: { xp: 160, efeitos: [{ tipo: "energiaMax", valor: 5 }] }
     },
+    // ===================== ATUALIZAÇÃO 9: CAPÍTULO 2 · LUZ EMPRESTADA =====================
+    // Escola Horizonte (pátio e Bloco de Ciências), Parque das Garças e o Observatório (world/parque.js).
+    // Os poderes de luz despertam no meio das missões (efeito "despertar"). "aoRestaurar" recria inimigos ao carregar um save.
+    {
+      id: "r1",
+      titulo: "Volta às Aulas",
+      tipo: "principal",
+      regiao: "escola",
+      capitulo: 2,
+      inicio: "local",
+      requer: { missao: "p5", estado: "concluida" },
+      resumo: "As aulas voltaram. No mapa do galpão havia um alfinete na Escola Horizonte, e um professor novo anda fazendo perguntas demais.",
+      local: { x: 3, z: -57, nome: "Portão da Escola Horizonte" },
+      objetivos: [
+        {
+          id: "patio",
+          tipo: "chegar",
+          area: { x: 0, z: -68.5, r: 4.5 },
+          rotulo: "Pátio da escola",
+          texto: "Entre no pátio da Escola Horizonte",
+          dica: "A escola fica no fim da avenida, ao norte. O portão agora está aberto.",
+          aoIniciar: [{ tipo: "flag", id: "escola_aberta", valor: true }, { tipo: "banner", titulo: "Capítulo 2", texto: "Luz Emprestada" }, { tipo: "tempo", valor: "dia" }, { tipo: "dialogo", id: "r1_inicio" }]
+        },
+        { id: "nina", tipo: "falar", npc: "nina", dialogo: "r1_nina", texto: "Fale com a Nina no Bloco de Ciências" },
+        { id: "prof", tipo: "falar", npc: "otavio", dialogo: "r1_prof", texto: "Converse com o professor novo no pátio" },
+        {
+          id: "ofuscar",
+          tipo: "contar",
+          evento: "ofuscado",
+          total: 2,
+          grupo: "r1_drones",
+          texto: "Ofusque as sentinelas com o Clarão Prismático",
+          dica: "Aperte Y para a barra 2, vire a câmera para as sentinelas e use o Clarão Prismático de perto. Elas entram em pane.",
+          aoIniciar: [{ tipo: "civis", grupo: "r1_alunos" }, { tipo: "spawn", grupo: "r1_drones" }, { tipo: "despertar", poder: "clarao" }, { tipo: "dialogo", id: "r1_desperta" }]
+        },
+        {
+          id: "alunos",
+          tipo: "derrotar",
+          grupo: "r1_drones",
+          checkpoint: [0, -66],
+          texto: "Derrube as sentinelas e proteja os alunos",
+          aoRestaurar: [{ tipo: "civis", grupo: "r1_alunos" }, { tipo: "spawn", grupo: "r1_drones" }]
+        },
+        {
+          id: "mesa",
+          tipo: "investigar",
+          alvo: "mesa_prof",
+          texto: "Investigue a mesa do professor no Bloco de Ciências",
+          aoIniciar: [{ tipo: "interagivel", id: "mesa_prof", ativo: true }],
+          aoConcluir: [{ tipo: "interagivel", id: "mesa_prof", ativo: false }, { tipo: "dialogo", id: "r1_mesa" }]
+        },
+        { id: "fim", tipo: "falar", npc: "nina", dialogo: "r1_fim", texto: "Fale com a Nina antes de sair" }
+      ],
+      recompensas: { xp: 260, pontos: 1, moedas: 30 }
+    },
+    {
+      id: "r2",
+      titulo: "Testes de Campo",
+      tipo: "principal",
+      regiao: "parque",
+      capitulo: 2,
+      inicio: "local",
+      requer: { missao: "r1", estado: "concluida" },
+      resumo: "O Caio prometeu testes de campo no Parque das Garças. A foto do pai da Violeta foi tirada lá, no velho observatório.",
+      local: { x: 3, z: 82, nome: "Fim da Avenida Jacarandá, ao sul" },
+      objetivos: [
+        {
+          id: "ir",
+          tipo: "chegar",
+          area: { x: 0, z: 107, r: 6 },
+          rotulo: "Entrada do Parque das Garças",
+          texto: "Siga a avenida para o sul até o Parque das Garças",
+          dica: "O parque fica depois da linha do trem, no fim da avenida. Aperte M para ver o mapa do parque.",
+          aoIniciar: [{ tipo: "tempo", valor: "dia" }, { tipo: "flag", id: "caio_parque", valor: true }, { tipo: "dialogo", id: "r2_inicio" }],
+          aoConcluir: [{ tipo: "regiao", id: "parque" }]
+        },
+        { id: "caio", tipo: "falar", npc: "caio", dialogo: "r2_caio", texto: "Fale com o Caio perto do coreto" },
+        {
+          id: "reflexo",
+          tipo: "investigar",
+          alvo: "refletor_pier",
+          texto: "Veja o que está acontecendo com a luz no píer",
+          aoIniciar: [{ tipo: "interagivel", id: "refletor_pier", ativo: true }],
+          aoConcluir: [{ tipo: "interagivel", id: "refletor_pier", ativo: false }, { tipo: "despertar", poder: "fio_luz" }, { tipo: "dialogo", id: "r2_fio" }]
+        },
+        {
+          id: "fio",
+          tipo: "contar",
+          evento: "fio",
+          total: 3,
+          texto: "Use o Fio de Luz 3 vezes",
+          dica: "Barra 2 (Y): mire a câmera no alto de um muro, pedra ou telhado, até uns 18 metros, e use o Fio de Luz."
+        },
+        {
+          id: "sensores",
+          tipo: "coletar",
+          alvos: ["sensor_1", "sensor_2", "sensor_3"],
+          texto: "Arranque os 3 sensores do Véu",
+          dica: "Estão no alto: no telhado do coreto, na parede de escalada e na Pedra da Garça. O Fio de Luz leva você até lá.",
+          aoIniciar: [1, 2, 3].map((i) => ({ tipo: "interagivel", id: "sensor_" + i, ativo: true }))
+        },
+        {
+          id: "patrulha",
+          tipo: "derrotar",
+          grupo: "r2_patrulha",
+          checkpoint: [0, 132],
+          texto: "Derrote a patrulha do Véu",
+          aoIniciar: [{ tipo: "spawn", grupo: "r2_patrulha" }, { tipo: "dialogo", id: "r2_sensores" }]
+        },
+        { id: "fim", tipo: "falar", npc: "caio", dialogo: "r2_fim", texto: "Volte até o Caio" }
+      ],
+      recompensas: { xp: 280, pontos: 1, moedas: 30, itens: [["barra_turbo", 2]] }
+    },
+    {
+      id: "r3",
+      titulo: "Sob a Cúpula",
+      tipo: "principal",
+      regiao: "base",
+      capitulo: 2,
+      inicio: "local",
+      requer: { missao: "r2", estado: "concluida" },
+      resumo: "O Observatório das Garças está fechado há anos. Alguém no Véu tinha ordem de não deixar ninguém entrar. Bom motivo para entrar.",
+      local: { x: 0, z: 157, nome: "Trilha do Observatório" },
+      objetivos: [
+        {
+          id: "ir",
+          tipo: "chegar",
+          area: { x: 0, z: 169, r: 5 },
+          rotulo: "O Observatório",
+          texto: "Vá até o Observatório, no fundo do parque",
+          aoIniciar: [{ tipo: "tempo", valor: "entardecer" }, { tipo: "flag", id: "caio_base", valor: true }, { tipo: "dialogo", id: "r3_inicio" }]
+        },
+        {
+          id: "fusiveis",
+          tipo: "coletar",
+          alvos: ["fusivel_1", "fusivel_2", "fusivel_3"],
+          texto: "Encontre os 3 fusíveis do gerador",
+          dica: "Dois estão no jardim de colunas e um no telhado do Observatório. Use o Fio de Luz na beirada do telhado.",
+          aoIniciar: [1, 2, 3].map((i) => ({ tipo: "interagivel", id: "fusivel_" + i, ativo: true })),
+          aoConcluir: [{ tipo: "dialogo", id: "r3_gerador" }]
+        },
+        {
+          id: "gerador",
+          tipo: "canalizar",
+          alvo: "gerador",
+          segundos: 12,
+          raio: 4.5,
+          texto: "Ligue o gerador e fique perto até ele pegar",
+          aviso: "O gerador está pegando... fique perto.",
+          avisoPausa: "O gerador engasgou: volte para perto e aperte E.",
+          dica: "O barulho atrai o Véu. Use a parede ao lado do gerador como cobertura.",
+          aoIniciar: [{ tipo: "interagivel", id: "gerador", ativo: true }, { tipo: "spawn", grupo: "r3_ataque" }],
+          aoConcluir: [{ tipo: "interagivel", id: "gerador", ativo: false }, { tipo: "flag", id: "base_ativa", valor: true }]
+        },
+        {
+          id: "limpar",
+          tipo: "derrotar",
+          grupo: "r3_ataque",
+          checkpoint: [0, 170],
+          texto: "Expulse os invasores do Observatório",
+          aoRestaurar: [{ tipo: "spawn", grupo: "r3_ataque" }]
+        },
+        {
+          id: "curar",
+          tipo: "curar",
+          npc: "caio",
+          texto: "Cure o Caio com a Aurora Restauradora",
+          dica: "Barra 2 (Y): chegue perto do Caio e use a Aurora Restauradora.",
+          aoIniciar: [{ tipo: "despertar", poder: "aurora" }, { tipo: "dialogo", id: "r3_ferido" }]
+        },
+        {
+          id: "diario",
+          tipo: "investigar",
+          alvo: "diario_pai",
+          texto: "Examine o velho telescópio",
+          aoIniciar: [{ tipo: "interagivel", id: "diario_pai", ativo: true }],
+          aoConcluir: [{ tipo: "interagivel", id: "diario_pai", ativo: false }, { tipo: "item", id: "diario_pai", qtd: 1 }, { tipo: "dialogo", id: "r3_diario" }]
+        },
+        { id: "fim", tipo: "falar", npc: "caio", dialogo: "r3_fim", texto: "Fale com o Caio" }
+      ],
+      recompensas: { xp: 320, pontos: 1, moedas: 40, itens: [["curativo", 2]] }
+    },
+    {
+      id: "r4",
+      titulo: "Noite de Inverno",
+      tipo: "principal",
+      regiao: "base",
+      capitulo: 2,
+      inicio: "local",
+      requer: { missao: "r3", estado: "concluida" },
+      resumo: "O Festival de Inverno foi cancelado, há uma van preta no pátio da escola e o professor Otávio não sai do laboratório. Hora de ouvir a verdade.",
+      local: { x: 0, z: 169, nome: "Entrada do Observatório" },
+      objetivos: [
+        {
+          id: "plano",
+          tipo: "falar",
+          npc: "caio",
+          dialogo: "r4_caio",
+          texto: "Combine o plano com o Caio na base",
+          aoIniciar: [{ tipo: "tempo", valor: "noite" }, { tipo: "flag", id: "otavio_lab", valor: true }]
+        },
+        {
+          id: "infiltrar",
+          tipo: "semDetectar",
+          area: { x: -31, z: -81, r: 3.6 },
+          checkpoint: [2, -54],
+          rotulo: "Bloco de Ciências",
+          texto: "Chegue ao Bloco de Ciências da escola sem ser vista",
+          dica: "Dá para usar a Invisibilidade ou contornar o muro pelo lado esquerdo. Se for vista, você volta para o portão.",
+          aoIniciar: [{ tipo: "spawn", grupo: "r4_escola" }],
+          aoConcluir: [{ tipo: "despawn", grupo: "r4_escola" }]
+        },
+        { id: "prof", tipo: "falar", npc: "otavio", dialogo: "r4_prof", texto: "Fale com o professor Otávio" },
+        {
+          id: "lentos",
+          tipo: "contar",
+          evento: "desacelerado",
+          total: 2,
+          grupo: "r4_saida",
+          texto: "Prenda os agentes na Bolha Lenta",
+          dica: "Barra 2 (Y): mire num agente e use a Bolha Lenta. Lá dentro eles ficam em câmera lenta e você não.",
+          aoIniciar: [{ tipo: "item", id: "chave_pendrive", qtd: 1 }, { tipo: "despertar", poder: "bolha_lenta" }, { tipo: "spawn", grupo: "r4_saida" }]
+        },
+        {
+          id: "sair",
+          tipo: "derrotar",
+          grupo: "r4_saida",
+          checkpoint: [-31, -68],
+          texto: "Derrote os agentes no pátio",
+          aoRestaurar: [{ tipo: "spawn", grupo: "r4_saida" }],
+          aoConcluir: [{ tipo: "dialogo", id: "r4_radio" }]
+        },
+        { id: "voltar", tipo: "chegar", area: { x: 0, z: 166, r: 7 }, rotulo: "O Observatório", texto: "Volte para defender o Observatório" },
+        {
+          id: "onda1",
+          tipo: "derrotar",
+          grupo: "r4_onda1",
+          checkpoint: [0, 171],
+          texto: "Defenda a base: primeira equipe",
+          dica: "Solte os Vaga-lumes (barra 2) e lute normalmente: eles atacam sozinhos. A Aurora cura entre uma onda e outra.",
+          aoIniciar: [{ tipo: "despertar", poder: "vagalumes" }, { tipo: "spawn", grupo: "r4_onda1" }, { tipo: "dialogo", id: "r4_cerco" }]
+        },
+        {
+          id: "onda2",
+          tipo: "derrotar",
+          grupo: "r4_onda2",
+          checkpoint: [0, 171],
+          texto: "Defenda a base: a Unidade Pesada",
+          aoIniciar: [{ tipo: "spawn", grupo: "r4_onda2" }, { tipo: "banner", titulo: "Reforços do Véu", texto: "Uma Unidade Pesada vem pela trilha." }]
+        },
+        { id: "fim", tipo: "falar", npc: "caio", dialogo: "r4_fim", texto: "Fale com o Caio na base" }
+      ],
+      recompensas: { xp: 460, pontos: 2, moedas: 50, efeitos: [{ tipo: "flag", id: "capitulo2", valor: true }, { tipo: "flag", id: "otavio_lab", valor: false }, { tipo: "flag", id: "caio_base", valor: false }, { tipo: "flag", id: "caio_parque", valor: false }] }
+    },
+    {
+      id: "s5",
+      titulo: "O Robô da Nina",
+      tipo: "secundaria",
+      regiao: "escola",
+      capitulo: 2,
+      inicio: "dialogo",
+      oferecidaPor: "nina",
+      requer: { missao: "r1", estado: "concluida" },
+      resumo: "O Faísca, robô do clube, perdeu três peças na confusão com as sentinelas. A Nina está segurando o choro.",
+      local: { x: -31, z: -73.6, nome: "Nina, no Bloco de Ciências" },
+      objetivos: [
+        {
+          id: "pecas",
+          tipo: "coletar",
+          alvos: ["robo_1", "robo_2", "robo_3"],
+          texto: "Encontre as 3 peças do Faísca",
+          dica: "Uma está na quadra, outra no pátio e a última no telhado do Bloco de Ciências.",
+          aoIniciar: [1, 2, 3].map((i) => ({ tipo: "interagivel", id: "robo_" + i, ativo: true }))
+        },
+        { id: "entregar", tipo: "falar", npc: "nina", dialogo: "s5_fim", texto: "Leve as peças para a Nina" }
+      ],
+      recompensas: { xp: 120, moedas: 25, efeitos: [{ tipo: "afinidade", npc: "nina", valor: 12 }] }
+    },
+    {
+      id: "e4",
+      titulo: "Voo das Garças",
+      tipo: "exploracao",
+      regiao: "parque",
+      capitulo: 2,
+      inicio: "local",
+      requer: { missao: "r2", estado: "concluida" },
+      resumo: "As garças escolhem sempre os mesmos quatro lugares para pousar. Veja o parque do jeito que elas veem.",
+      local: { x: -9, z: 133.5, nome: "Entrada do píer" },
+      objetivos: [
+        {
+          id: "alto",
+          tipo: "visitar",
+          texto: "Alcance os quatro pousos das garças",
+          pontos: ALTOS_PARQUE,
+          dica: "O Fio de Luz prende na beirada de cada um deles."
+        }
+      ],
+      recompensas: { xp: 150, pontos: 1 }
+    },
+    {
+      id: "h8",
+      titulo: "Linha de Pipa",
+      tipo: "desafio",
+      regiao: "parque",
+      capitulo: 2,
+      inicio: "local",
+      requer: { missao: "r2", estado: "concluida", poder: "fio_luz" },
+      resumo: "Coreto, parede de escalada, Pedra da Garça e telhado do Observatório, em qualquer ordem, antes do tempo acabar.",
+      local: { x: 12, z: 116, nome: "Trilha da pista de skate" },
+      objetivos: [{
+        id: "circuito",
+        tipo: "visitar",
+        limite: 80,
+        texto: "Passe pelos 4 pontos altos do parque",
+        pontos: ALTOS_PARQUE,
+        dica: "O Fio de Luz não perde velocidade no ar. Use de novo assim que recarregar."
+      }],
+      recompensas: { xp: 180, efeitos: [{ tipo: "energiaMax", valor: 5 }] }
+    },
     // ===================== ATUALIZAÇÃO 8: CAPÍTULO 3 · SOMBRAS NO CENTRO =====================
     // Região nova: o Centro (world/centro.js), a leste da vila pela Avenida Jacarandá.
     // Os poderes de sombra despertam no meio das missões (efeito "despertar") e entram na 2ª barra (Y).
@@ -3285,7 +3677,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       regiao: "centro",
       capitulo: 3,
       inicio: "local",
-      requer: { missao: "p5", estado: "concluida" },
+      // Atualização 9: abre no fim do Capítulo 2. Saves antigos (cap3_livre) e quem começou no Capítulo 3 não dependem dele.
+      requer: { ou: [{ missao: "r4", estado: "concluida" }, { flag: "cap3_livre" }, { flag: "inicio_cap3" }] },
       resumo: "O pendrive do galpão aponta para a torre de transmissão do Centro. Dizem que lá as sombras andam sozinhas depois que o sol se põe.",
       local: { x: 88, z: -3, nome: "Fim da Avenida Jacarandá" },
       objetivos: [
@@ -3595,6 +3988,44 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       { tipo: "sentinela", pos: [24, 26], patrulha: [[20, 24], [36, 24], [36, 36], [20, 36]], miraCivis: true },
       { tipo: "sentinela", pos: [34, 38], patrulha: [[34, 38], [22, 38], [28, 22]], miraCivis: true }
     ],
+    // Atualização 9: Capítulo 2 (escola, parque e Observatório)
+    r1_drones: [
+      { tipo: "sentinela", pos: [-8, -69], patrulha: [[-8, -69], [8, -67]], miraCivis: true },
+      { tipo: "sentinela", pos: [12, -67], patrulha: [[12, -67], [-4, -69]], miraCivis: true },
+      { tipo: "sentinela", pos: [2, -70], patrulha: [[2, -70], [18, -68]], miraCivis: true }
+    ],
+    r2_patrulha: [
+      { tipo: "agente", pos: [2, 104], patrulha: [[2, 104], [2, 116]] },
+      { tipo: "soldado", pos: [-3, 102], patrulha: [[-3, 102], [-6, 128]] },
+      { tipo: "sentinela", pos: [12, 120], patrulha: [[12, 120], [-6, 130]] }
+    ],
+    r3_ataque: [
+      { tipo: "sentinela", pos: [-12, 162], patrulha: [[-12, 162], [0, 168]] },
+      { tipo: "agente", pos: [6, 158], patrulha: [[6, 158], [2, 170], [0, 177]] },
+      { tipo: "soldado", pos: [-4, 156], patrulha: [[-4, 156], [-2, 170], [0, 178]] }
+    ],
+    r4_escola: [
+      { tipo: "agente", pos: [4, -67], patrulha: [[4, -67], [-18, -67]] },
+      { tipo: "agente", pos: [-22, -69.5], patrulha: [[-20, -69.5], [2, -69.5]] },
+      { tipo: "sentinela", pos: [16, -68], patrulha: [[16, -68], [-10, -68]] }
+    ],
+    r4_saida: [
+      { tipo: "soldado", pos: [-26, -66.8], patrulha: [[-26, -66.8], [-31, -67]] },
+      { tipo: "agente", pos: [-31, -66.5], patrulha: [[-31, -66.5], [-30, -72]] },
+      { tipo: "agente", pos: [-22, -68], patrulha: [[-22, -68], [-29, -67]] }
+    ],
+    r4_onda1: [
+      { tipo: "soldado", pos: [-3, 146], patrulha: [[-3, 146], [-2, 164]] },
+      { tipo: "agente", pos: [4, 144], patrulha: [[4, 144], [3, 165]] },
+      { tipo: "atirador", pos: [10, 152], patrulha: [[10, 152], [9, 160]] },
+      { tipo: "sentinela", pos: [-14, 152], patrulha: [[-14, 152], [0, 166]] }
+    ],
+    r4_onda2: [
+      { tipo: "pesado", pos: [0, 144], patrulha: [[0, 144], [0, 166]] },
+      { tipo: "cacador", pos: [-12, 156], patrulha: [[-12, 156], [-4, 168]] },
+      { tipo: "soldado", pos: [6, 148], patrulha: [[6, 148], [5, 166]] },
+      { tipo: "sentinela", pos: [14, 158], patrulha: [[14, 158], [2, 170]] }
+    ],
     // Atualização 8: Capítulo 3 (Centro)
     q1_vigias: [
       { tipo: "agente", pos: [138, 12], patrulha: [[138, 12], [140, 22]] },
@@ -3649,6 +4080,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       { extra: "lia", pos: [23, 39] },
       { extra: "rafael", pos: [30, 42] }
     ],
+    // Atualização 9: alunos no pátio da Escola Horizonte (Capítulo 2)
+    r1_alunos: [
+      { extra: "lia", pos: [-3, -71] },
+      { extra: "rafael", pos: [3.5, -71.2] },
+      { extra: "lia", pos: [15, -70.5] }
+    ],
     // Atualização 8: funcionários do Banco Aurora (Capítulo 3)
     q2_refens: [
       { extra: "marta", pos: [163, -15.5] },
@@ -3663,7 +4100,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ]
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/items.js
+  // js/data/items.js
   var ITEMS = {
     barra_turbo: {
       nome: "Barra Turbo",
@@ -3723,6 +4160,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       cor: "#5ff2e0",
       descricao: "Cópia dos arquivos do terminal do Galpão 3: coordenadas, nomes e horários do Projeto Penumbra."
     },
+    diario_pai: {
+      nome: "Diário do Daniel",
+      tipo: "chave",
+      cor: "#6fc3ff",
+      descricao: 'O diário do pai da Violeta, escondido no telescópio. Na última página: "A luz é emprestada. Devolva para quem precisa."'
+    },
+    chave_pendrive: {
+      nome: "Chave do pendrive",
+      tipo: "chave",
+      cor: "#ffd58a",
+      descricao: "Uma sequência de números que o professor Otávio anotou à mão. Abre o resto dos arquivos do Galpão 3."
+    },
     bolsa: {
       nome: "Bolsa recuperada",
       tipo: "chave",
@@ -3737,7 +4186,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/abilities.js
+  // js/data/abilities.js
   var ABILITIES = [
     {
       id: "pulso",
@@ -4253,6 +4702,98 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         { custo: 22, raio: 8.5, dano: 32, empurrao: 19, cegueira: 2.8, recarga: 8 },
         { custo: 20, raio: 10, dano: 44, empurrao: 22, cegueira: 3.5, recarga: 7 }
       ]
+    },
+    // ===================== ATUALIZAÇÃO 9: CAPÍTULO 2 · PODERES DE LUZ =====================
+    // Despertam nas missões do Capítulo 2 (escola, parque e Observatório). Entram na 2ª barra (Y). Lógica em game/luz.js.
+    {
+      id: "clarao",
+      categoria: "ofensivo",
+      subtitulo: "Leque de luz que ofusca quem está na frente",
+      desbloqueio: "r1",
+      luz: true,
+      nome: "Clarão Prismático",
+      tecla: "Barra",
+      descricao: "Violeta abre as mãos e solta um leque de luz de todas as cores. Quem estiver na frente fica atordoado e perde você de vista. Drones entram em pane e levam o dobro de dano.",
+      limitacao: "Só atinge quem está na frente e sem parede no meio. Chefes não ficam ofuscados.",
+      icone: "lz_clarao",
+      animacao: "Mãos à frente que se abrem, raios coloridos em leque",
+      niveis: [
+        { custo: 18, alcance: 11, arco: 0.62, dano: 12, atordoa: 1.4, cegueira: 2, recarga: 7 },
+        { custo: 16, alcance: 13, arco: 0.5, dano: 18, atordoa: 1.8, cegueira: 2.8, recarga: 6 },
+        { custo: 14, alcance: 15, arco: 0.35, dano: 26, atordoa: 2.2, cegueira: 3.6, recarga: 5 }
+      ]
+    },
+    {
+      id: "fio_luz",
+      categoria: "mobilidade",
+      subtitulo: "Gancho que leva você até o alto",
+      desbloqueio: "r2",
+      luz: true,
+      nome: "Fio de Luz",
+      tecla: "Barra",
+      descricao: "Um fio de energia sai da mão, prende onde a câmera mira e puxa a Violeta até lá: telhados, muros, postes e paredes. Mirando num inimigo leve, puxa ele até você.",
+      limitacao: "Precisa de algo sólido para prender. Inimigos pesados e chefes não saem do lugar.",
+      icone: "lz_fio",
+      animacao: "Braço esticado para o alto, corpo levado pelo fio",
+      niveis: [
+        { custo: 10, alcance: 18, velocidade: 22, dano: 8, recarga: 2.5 },
+        { custo: 9, alcance: 23, velocidade: 27, dano: 14, recarga: 2 },
+        { custo: 8, alcance: 28, velocidade: 32, dano: 20, recarga: 1.4 }
+      ]
+    },
+    {
+      id: "aurora",
+      categoria: "defensivo",
+      subtitulo: "Área que cura",
+      desbloqueio: "r3",
+      luz: true,
+      nome: "Aurora Restauradora",
+      tecla: "Barra",
+      descricao: "Cortinas de luz sobem do chão em volta da Violeta. Enquanto durarem, ela e os civis dentro da área recuperam vida.",
+      limitacao: "A área não anda com você e não bloqueia golpes. Recarga longa.",
+      icone: "lz_aurora",
+      animacao: "Braços abertos para os lados, rosto para cima",
+      niveis: [
+        { custo: 28, raio: 4, cura: 7, duracao: 5, recarga: 18 },
+        { custo: 25, raio: 5, cura: 9, duracao: 6, recarga: 16 },
+        { custo: 22, raio: 6, cura: 12, duracao: 7, recarga: 14 }
+      ]
+    },
+    {
+      id: "bolha_lenta",
+      categoria: "defensivo",
+      subtitulo: "Câmera lenta para os inimigos",
+      desbloqueio: "r4",
+      luz: true,
+      nome: "Bolha Lenta",
+      tecla: "Barra",
+      descricao: "Uma esfera onde o tempo demora a passar. Inimigos e disparos dentro dela ficam em câmera lenta. A Violeta continua na velocidade normal.",
+      limitacao: "Fica parada no lugar. Chefes só perdem parte da velocidade.",
+      icone: "lz_bolha",
+      animacao: "Mãos em concha que soltam a esfera",
+      niveis: [
+        { custo: 24, alcance: 14, raio: 4.5, ritmo: 0.4, duracao: 4, recarga: 14 },
+        { custo: 22, alcance: 16, raio: 5.5, ritmo: 0.32, duracao: 5, recarga: 12 },
+        { custo: 20, alcance: 18, raio: 6.5, ritmo: 0.25, duracao: 6, recarga: 10 }
+      ]
+    },
+    {
+      id: "vagalumes",
+      categoria: "ofensivo",
+      subtitulo: "Luzes que atacam sozinhas",
+      desbloqueio: "r4",
+      luz: true,
+      nome: "Vaga-lumes",
+      tecla: "Barra",
+      descricao: "Pequenas luzes giram em volta da Violeta e disparam sozinhas no inimigo mais próximo que já percebeu você. Deixam as mãos livres para outros poderes.",
+      limitacao: "Dano baixo por disparo. Apagam enquanto você está invisível e não atacam quem ainda não viu você.",
+      icone: "lz_vagalumes",
+      animacao: "Braço erguido, as luzes saem da palma da mão",
+      niveis: [
+        { custo: 22, quantidade: 3, dano: 6, alcance: 13, intervalo: 1.2, duracao: 9, recarga: 18 },
+        { custo: 20, quantidade: 4, dano: 7, alcance: 15, intervalo: 1.1, duracao: 11, recarga: 16 },
+        { custo: 18, quantidade: 5, dano: 9, alcance: 17, intervalo: 1, duracao: 13, recarga: 14 }
+      ]
     }
   ];
   var ABILITY_BY_ID = Object.fromEntries(ABILITIES.map((a) => [a.id, a]));
@@ -4269,9 +4810,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   var UPGRADE_COST = [0, 0, 1, 2];
   var XP_TABLE = [0, 0, 120, 300, 560, 900, 1350, 1900, 2550, 3300, 4150, 5100, 6150, 7300, 8550, 9900, 11350, 12900, 14550, 16300, 18150];
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/effects.js
+  // js/game/effects.js
   function check(game, se) {
     if (!se) return true;
+    if (se.ou && !se.ou.some((x) => check(game, x))) return false;
     const s = game.state;
     if (se.flag && !s.flags[se.flag]) return false;
     if (se.semFlag && s.flags[se.semFlag]) return false;
@@ -4400,9 +4942,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           game.queueDialogue(e.id);
           break;
         case "despertar":
-          game.sombras?.awaken(e.poder);
+          (game.luz?.handles(e.poder) ? game.luz : game.sombras)?.awaken(e.poder);
           break;
-        // Atualização 8: poder de sombra no meio da missão
+        // Atualizações 8 e 9: poder que desperta no meio da missão
         case "regiao":
           s.regiao = e.id;
           break;
@@ -4426,7 +4968,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     game.progress.gain(v, motivo);
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/ai.js
+  // js/game/ai.js
   var diff = (g) => DIFFICULTY[g.settings?.dificuldade] || DIFFICULTY.normal;
   var DANGER_HEX = { normal: 16777215, pesado: 16751164, imbloqueavel: 16727406 };
   var DANGER_CSS = { normal: "#ffffff", pesado: "#ff9a3c", imbloqueavel: "#ff3d6e" };
@@ -5579,7 +6121,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/boss.js
+  // js/game/boss.js
   var flat2 = (v) => new THREE.Vector3(v.x, 0, v.z);
   var h22 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   var PHASE_COLORS = [5240806, 13794559, 16727406];
@@ -6212,7 +6754,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/enemies.js
+  // js/world/limites.js
+  var PARQUE = { x: 0, z: 150, minX: -52, maxX: 52, minZ: 94, maxZ: 206 };
+  function clampRegiao(p) {
+    let r;
+    if (p.x > 91) r = [90, 198, -40, 40];
+    else if (p.z > 91) r = [-50, 50, 90, 204];
+    else r = [-90, 90, -90, 90];
+    p.x = Math.max(r[0], Math.min(r[1], p.x));
+    p.z = Math.max(r[2], Math.min(r[3], p.z));
+  }
+
+  // js/game/enemies.js
   var diffOf = (g) => DIFFICULTY[g.settings?.dificuldade] || DIFFICULTY.normal;
   var SIGHT_BLOCK = (b) => b.tag === "predio" || b.tag === "caixote" || b.tag === "movel" || b.tag === "muro" || b.tag === "porta";
   var Enemy = class {
@@ -6301,8 +6854,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const d = to.length();
       if (d > this.type.visao * g.abilities.detectMult()) return false;
       const fwd = new THREE.Vector3(Math.sin(this.facing), 0, Math.cos(this.facing));
-      const flat6 = new THREE.Vector3(to.x, 0, to.z).normalize();
-      if (d > 4 && flat6.dot(fwd) < this.type.cone && this.state === "patrulha") return false;
+      const flat7 = new THREE.Vector3(to.x, 0, to.z).normalize();
+      if (d > 4 && flat7.dot(fwd) < this.type.cone && this.state === "patrulha") return false;
       return !g.colliders.raycast(eye.x, eye.y, eye.z, tgt.x, tgt.y, tgt.z, SIGHT_BLOCK);
     }
     update(dt) {
@@ -6508,9 +7061,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       g.abilities.pushFromBarriers(this.pos, this.type.raio + 0.2);
       g.abilities.pushFromDomes(this.pos, this.type.raio + 0.3);
       g.powers?.pushOut(this.pos, this.type.raio + 0.3);
-      const cx = this.pos.x > 91;
-      this.pos.x = Math.max(-90, Math.min(cx ? 198 : 90, this.pos.x));
-      this.pos.z = Math.max(cx ? -40 : -90, Math.min(cx ? 40 : 90, this.pos.z));
+      clampRegiao(this.pos);
     }
     enterCombat() {
       if (this.state !== "combate") {
@@ -6555,7 +7106,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const g = this.game;
       if (this.cineHeld && src !== "finalizacao") return;
       src = src || g.abilities.lastUsed;
-      if (this.ai?.evadeT > 0 && !["campo", "explosao", "finalizacao", "grupo", "prisao_energetica", "contra_onda", "investida_aerea", "onda_escuridao", "correntes_sombra", "clone_sombra"].includes(src)) {
+      if (this.ai?.evadeT > 0 && !["campo", "explosao", "finalizacao", "grupo", "prisao_energetica", "contra_onda", "investida_aerea", "onda_escuridao", "correntes_sombra", "clone_sombra", "clarao", "vagalumes"].includes(src)) {
         g.combat?.num(this.center().setY(this.headY + 0.2), "Esquivou", "esquiva");
         return;
       }
@@ -7009,7 +7560,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/render/graficos.js
+  // js/render/graficos.js
   var GFX_KEY = "entre-sombras-graficos";
   var GFX_ORDER = ["muito_baixa", "baixa", "media", "alta", "ultra"];
   var GFX_NAMES = { muito_baixa: "Muito baixa", baixa: "Baixa", media: "Média", alta: "Alta", ultra: "Ultra", auto: "Automática", personalizada: "Personalizada", celular: "Celular" };
@@ -8103,6 +8654,7 @@ void main(){ vec3 d = normalize(vP); float y = d.y;
       this.batchRoot(w.root, true);
       this.batchRoot(g.arena.root, false);
       if (g.centro) this.batchRoot(g.centro.root, false);
+      if (g.parque) this.batchRoot(g.parque.root, false);
       this.buildTrees();
       this.buildDecor();
       this.buildCones();
@@ -8335,7 +8887,7 @@ void main(){ vec3 d = normalize(vP); float y = d.y;
       if (!this.tuftGeo) this.tuftGeo = gfxTuftGeo(), this.flowerGeo = gfxFlowerGeo();
       const map = this.game.world.map, col = this.game.colliders;
       const blocked = (x, z) => {
-        if (Math.abs(x) > 90.5 || Math.abs(z) > 90.5) return true;
+        if (z > 96 ? Math.abs(x) > 50.5 || z > 204.5 : Math.abs(x) > 90.5 || Math.abs(z) > 90.5) return true;
         for (const e2 of map) {
           if (e2.tipo === "arvore") continue;
           const m = e2.tipo === "rua" ? 1.6 : 0.5;
@@ -8347,7 +8899,10 @@ void main(){ vec3 d = normalize(vP); float y = d.y;
       };
       const CELL = 16, rng = seeded(97), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
       const flowerCols = ["#ffd23f", "#ff7ab8", "#ffffff", "#c9a2ff", "#ff9a3c"].map((h) => new THREE.Color(h));
-      for (let cx = -96; cx < 96; cx += CELL) for (let cz = -96; cz < 96; cz += CELL) {
+      const cells = [];
+      for (let cx = -96; cx < 96; cx += CELL) for (let cz = -96; cz < 96; cz += CELL) cells.push([cx, cz]);
+      if (this.game.parque) for (let cx = -64; cx < 64; cx += CELL) for (let cz = 96; cz < 208; cz += CELL) cells.push([cx, cz]);
+      for (const [cx, cz] of cells) {
         const pts = [], fls = [];
         const n = Math.round(CELL * CELL * density * 0.55);
         for (let i = 0; i < n; i++) {
@@ -9770,7 +10325,7 @@ gl_FragColor = vec4(col * a, a);
     }
   });
 
-  // ../../mnt/attach/project-files/entre-sombras/js/core/scene.js
+  // js/core/scene.js
   var TIME_PRESETS = {
     dia: {
       top: "#3f7fd6",
@@ -9952,7 +10507,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/core/collision.js
+  // js/core/collision.js
   var Colliders = class {
     constructor() {
       this.boxes = [];
@@ -10043,7 +10598,7 @@ gl_FragColor = vec4(col * a, a);
     return tmin;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/core/input.js
+  // js/core/input.js
   var Input = class {
     constructor(canvas) {
       this.canvas = canvas;
@@ -10129,7 +10684,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/core/audio.js
+  // js/core/audio.js
   var Audio = class {
     constructor() {
       this.ctx = null;
@@ -10466,6 +11021,29 @@ gl_FragColor = vec4(col * a, a);
           this.noise({ t: 0.6, g: 0.2, f: 350 });
           this.tone({ f: 600, f2: 120, t: 0.4, type: "sine", g: 0.05 });
           break;
+        // Atualização 9: poderes de luz
+        case "luzClarao":
+          [1047, 1319, 1568, 2093].forEach((f, i) => this.tone({ f, f2: f * 1.5, t: 0.35, type: "triangle", g: 0.05, delay: i * 0.02 }));
+          this.noise({ t: 0.3, g: 0.16, f: 5200, type: "highpass" });
+          break;
+        case "luzFio":
+          this.tone({ f: 500, f2: 1900, t: 0.18, type: "sawtooth", g: 0.05, q: 3 });
+          this.noise({ t: 0.22, g: 0.1, f: 3e3, type: "highpass" });
+          this.tone({ f: 240, f2: 480, t: 0.3, type: "sine", g: 0.07, delay: 0.1 });
+          break;
+        case "luzAurora":
+          [392, 494, 587, 784].forEach((f, i) => this.tone({ f, t: 1.1, type: "sine", g: 0.05, delay: i * 0.12 }));
+          break;
+        case "luzBolha":
+          this.tone({ f: 900, f2: 180, t: 0.7, type: "sine", g: 0.09 });
+          this.tone({ f: 450, f2: 90, t: 0.8, type: "triangle", g: 0.06, delay: 0.08 });
+          break;
+        case "luzVagalumes":
+          [1319, 1568, 1976, 2349].forEach((f, i) => this.tone({ f, t: 0.18, type: "sine", g: 0.05, delay: i * 0.07 }));
+          break;
+        case "luzPicada":
+          this.tone({ f: 2100, f2: 1200, t: 0.1, type: "triangle", g: 0.035 });
+          break;
         case "combinacao":
           [523, 784, 1046, 1318].forEach((f, i) => this.tone({ f, t: 0.3, type: "triangle", g: 0.05, delay: i * 0.05 }));
           break;
@@ -10535,7 +11113,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/world/vila.js
+  // js/world/vila.js
   function buildVila(game) {
     const { scene, colliders } = game;
     const root = new THREE.Group();
@@ -10599,10 +11177,10 @@ gl_FragColor = vec4(col * a, a);
       return g;
     };
     const frameMat = toonK("madeira", "#f2eee8"), doorMat = toonK("madeira", "#5a3b2e"), stepMat = toonK("concreto", "#bdb5a8");
-    function house({ x, z, w = 9, d = 9, h = 5, wall, roof, flat: flat6 = false, face = 1, nome = null, andares = 1 }) {
+    function house({ x, z, w = 9, d = 9, h = 5, wall, roof, flat: flat7 = false, face = 1, nome = null, andares = 1 }) {
       add(new THREE.Mesh(B(w, h, d), toonK("parede", wall)), x, h / 2, z);
-      const rh = flat6 ? 0 : 2.6;
-      if (flat6) {
+      const rh = flat7 ? 0 : 2.6;
+      if (flat7) {
         add(new THREE.Mesh(B(w + 0.4, 0.4, d + 0.4), toonK("concreto", roof)), x, h + 0.2, z);
         colliders.add(x - w / 2, 0, z - d / 2, x + w / 2, h + 0.4, z + d / 2, "predio");
       } else {
@@ -10612,21 +11190,21 @@ gl_FragColor = vec4(col * a, a);
       const fz = z + face * (d / 2 + 0.02);
       const door = add(new THREE.Mesh(B(1.3, 2.3, 0.12), doorMat), x - w * 0.18, 1.15, fz, false);
       add(new THREE.Mesh(B(2.2, 0.25, 1.2), stepMat), x - w * 0.18, 0.12, fz + face * 0.6, false);
-      const floors = flat6 ? Math.max(1, Math.floor(h / 3)) : andares;
+      const floors = flat7 ? Math.max(1, Math.floor(h / 3)) : andares;
       for (let f = 0; f < floors; f++) {
-        const wy = flat6 ? 1.8 + f * 3 : h * 0.55;
+        const wy = flat7 ? 1.8 + f * 3 : h * 0.55;
         const cols = f === 0 ? [w * 0.18] : [-w * 0.22, w * 0.22];
         cols.forEach((wx) => {
           add(new THREE.Mesh(B(1.7, 1.4, 0.1), frameMat), x + wx, wy, fz, false);
           add(new THREE.Mesh(B(1.4, 1.1, 0.14), winMat), x + wx, wy, fz, false);
         });
-        [-1, 1].forEach((sd) => add(new THREE.Mesh(B(0.14, 1.1, 1.3), winMat), x + sd * (w / 2 + 0.02), flat6 ? wy : h * 0.55, z, false));
+        [-1, 1].forEach((sd) => add(new THREE.Mesh(B(0.14, 1.1, 1.3), winMat), x + sd * (w / 2 + 0.02), flat7 ? wy : h * 0.55, z, false));
       }
-      if (!flat6) {
+      if (!flat7) {
         add(new THREE.Mesh(B(0.8, 1.8, 0.8), toonK("tijolo", "#7a6a6a")), x + w * 0.3, h + 1.6, z - d * 0.15);
       }
-      GFX_HOUSES.push({ x, z, w, d, h, face, flat: flat6 });
-      map.push({ tipo: "casa", x, z, w, d, cor: wall, nome, topo: h + (flat6 ? 0.4 : rh * 0.55), plano: flat6 });
+      GFX_HOUSES.push({ x, z, w, d, h, face, flat: flat7 });
+      map.push({ tipo: "casa", x, z, w, d, cor: wall, nome, topo: h + (flat7 ? 0.4 : rh * 0.55), plano: flat7 });
       blocked.push([x, z, w + 3, d + 5]);
       return door;
     }
@@ -10906,18 +11484,26 @@ gl_FragColor = vec4(col * a, a);
     add(signMesh("ESCOLA HORIZONTE", "#2c4f7a", "#ffffff", 12, 1.5), 0, 8.6, -72.9, false);
     colliders.add(-22, 0, -87, 22, 10.6, -73, "predio");
     const gateMat = toonK("metal", "#3b3f4f");
-    for (let x = -5; x <= 5; x += 0.5) add(new THREE.Mesh(B(0.08, 2.4, 0.08), gateMat), x, 1.2, -64, false);
-    add(new THREE.Mesh(B(10.2, 0.12, 0.12), gateMat), 0, 2.3, -64, false);
-    colliders.add(-6, 0, -64.3, 6, 2.6, -63.7, "cerca");
+    const gate = new THREE.Group();
+    gate.userData.dynamic = true;
+    root.add(gate);
+    const gatePart = (m, x, y, z) => {
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      gate.add(m);
+    };
+    for (let x = -5; x <= 5; x += 0.5) gatePart(new THREE.Mesh(B(0.08, 2.4, 0.08), gateMat), x, 1.2, -64);
+    gatePart(new THREE.Mesh(B(10.2, 0.12, 0.12), gateMat), 0, 2.3, -64);
+    const gateBox = colliders.add(-6, 0, -64.3, 6, 2.6, -63.7, "cerca");
     for (let s of [-1, 1]) {
       add(new THREE.Mesh(B(30, 2.2, 0.4), toonK("tijolo", "#cfc6b6")), s * 21, 1.1, -64);
       colliders.add(s > 0 ? 6 : -36, 0, -64.3, s > 0 ? 36 : -6, 2.2, -63.7, "muro");
     }
     interactables.push({ id: "placa_escola", nome: "Ler aviso no portão", pos: new THREE.Vector3(0, 0, -62.6), raio: 2.5, ativo: true });
-    map.push({ tipo: "escola", x: 0, z: -80, w: 44, d: 14, cor: "#e8dcc8", nome: "Escola Horizonte (Cap. 2)" });
+    map.push({ tipo: "escola", x: 0, z: -80, w: 44, d: 14, cor: "#e8dcc8", nome: "Escola Horizonte" });
     blocked.push([0, -76, 80, 30]);
     const hedge = toonK("folhagem", "#2f5a3a");
-    [[0, -93, 190, 2], [0, 93, 190, 2], [-93, 0, 2, 190], [93, 0, 2, 190]].forEach(([x, z, w, d]) => {
+    [[0, -93, 190, 2], [-50.25, 93, 89.5, 2], [50.25, 93, 89.5, 2], [-93, 0, 2, 190], [93, -50.25, 2, 89.5], [93, 50.25, 2, 89.5]].forEach(([x, z, w, d]) => {
       add(new THREE.Mesh(B(w, 2.4, d), hedge), x, 1.2, z);
       colliders.add(x - w / 2, 0, z - d / 2, x + w / 2, 30, z + d / 2, "limite");
     });
@@ -10948,6 +11534,7 @@ gl_FragColor = vec4(col * a, a);
       const w = 10 + rng() * 18, h = 20 + rng() * (a > 4 && a < 5.6 ? 110 : 55);
       const m = new THREE.Mesh(B(w, h, w), cityMat);
       m.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+      if (Math.abs(m.position.x) < 75 && m.position.z > 0 && m.position.z < 235) m.position.z = 235 + (r - 175) * 0.5;
       root.add(m);
     }
     const tower = add(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 4, 150, 6), new THREE.MeshBasicMaterial({ color: 2762816 })), 60, 75, -230, false, false);
@@ -11003,6 +11590,11 @@ gl_FragColor = vec4(col * a, a);
         shutter.scale.y = open ? 0.15 : 1;
         readerLed.material = glow(open ? "#7ee0a3" : "#ff3d6e", 1.6);
       },
+      setGateOpen(open) {
+        gateBox.ativo = !open;
+        gate.position.set(open ? 10.6 : 0, 0, open ? -0.45 : 0);
+      },
+      // Atualização 9
       setMonitor(k) {
         monitorMat.color.set(5240806).multiplyScalar(1.1 + k * 2);
       },
@@ -11082,7 +11674,7 @@ gl_FragColor = vec4(col * a, a);
     return t;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/abilities.js
+  // js/game/abilities.js
   var VIOLET = 10906623;
   var LILAC = 13808895;
   var Abilities = class {
@@ -11493,11 +12085,11 @@ gl_FragColor = vec4(col * a, a);
         const to = e.center().sub(origin);
         const d = to.length();
         if (d > pr.alcance) continue;
-        const flat6 = new THREE.Vector3(to.x, 0, to.z).normalize();
-        if (flat6.dot(dir.clone().setY(0).normalize()) < 0.62) continue;
+        const flat7 = new THREE.Vector3(to.x, 0, to.z).normalize();
+        if (flat7.dot(dir.clone().setY(0).normalize()) < 0.62) continue;
         if (Math.abs(to.y) > 4.5) continue;
         if (g.colliders.raycast(origin.x, origin.y, origin.z, origin.x + to.x, origin.y + to.y, origin.z + to.z, (b) => b.tag === "predio")) continue;
-        e.damage(pr.dano * (e.trapped > 0 ? 2 : 1), flat6, 0.6, 7);
+        e.damage(pr.dano * (e.trapped > 0 ? 2 : 1), flat7, 0.6, 7);
       }
       g.props?.hitCone(origin, dir, pr.alcance);
       g.enemies.destroyProjectiles((pp) => {
@@ -12467,7 +13059,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/npcs.js
+  // js/game/npcs.js
   var StoryNPC = class {
     constructor(game, id) {
       this.game = game;
@@ -12485,9 +13077,20 @@ gl_FragColor = vec4(col * a, a);
       this.chat = labelSprite("…", "#ffffff", 0.7);
       this.chat.visible = false;
       game.scene.add(this.chat);
-      game.colliders.addCentered(this.pos.x, 0, this.pos.z, 0.7, 1.7, 0.7, "npc");
+      this.box = game.colliders.addCentered(this.pos.x, 0, this.pos.z, 0.7, 1.7, 0.7, "npc");
+    }
+    // Atualização 9: "postos" muda o personagem de lugar conforme a história (o primeiro cujo "se" valer; sem nenhum, volta ao lugar de sempre)
+    checkPosto() {
+      const d = this.def, po = d.postos.find((p) => check(this.game, p.se)) || d;
+      if (this.posto === po) return;
+      this.posto = po;
+      this.pos.set(po.pos[0], 0, po.pos[1]);
+      this.baseRot = this.rot = po.rot ?? 0;
+      Object.assign(this.box.min, { x: this.pos.x - 0.35, z: this.pos.z - 0.35 });
+      Object.assign(this.box.max, { x: this.pos.x + 0.35, z: this.pos.z + 0.35 });
     }
     update(dt, t) {
+      if (this.def.postos) this.checkPosto();
       const pl = this.game.player;
       const d = this.pos.distanceTo(pl.pos);
       let targetRot = this.baseRot;
@@ -12624,7 +13227,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/missions.js
+  // js/game/missions.js
   var RESTORE_TYPES = /* @__PURE__ */ new Set(["spawn", "civis", "interagivel", "sensores", "cameras", "treino"]);
   var Missions = class {
     constructor(game) {
@@ -12712,6 +13315,7 @@ gl_FragColor = vec4(col * a, a);
         if (st.estado === "ativa") {
           const o = m.objetivos[st.obj];
           apply(g, (o.aoIniciar || []).filter((e) => RESTORE_TYPES.has(e.tipo)));
+          apply(g, o.aoRestaurar);
           if (o.tipo === "coletar") o.alvos.forEach((a) => {
             const it = g.world.interactables.find((i) => i.id === a);
             if (it) it.ativo = !st.prog.feitos.includes(a);
@@ -12813,7 +13417,7 @@ gl_FragColor = vec4(col * a, a);
           }
           if (o.tipo === "canalizar" && o.alvo === data.alvo) {
             p.ativo = true;
-            this.game.ui.toast("Copiando... fique perto do terminal.", "info");
+            this.game.ui.toast(o.aviso || "Copiando... fique perto do terminal.", "info");
           }
         }
         if (type === "eco" && o.tipo === "coletarEcos" && this.game.state.ecos.length >= o.total) done = true;
@@ -12864,6 +13468,12 @@ gl_FragColor = vec4(col * a, a);
             else p.t2 = 0;
             done = p.t2 >= o.segundos;
             break;
+          case "curar": {
+            const n = g.npcs.get(o.npc);
+            done = !!n && !!g.luz?.auroras.some((a) => a.t > 1.2 && Math.hypot(n.pos.x - a.c.x, n.pos.z - a.c.z) < a.pr.raio);
+            break;
+          }
+          // Atualização 9
           case "escapar":
             done = Math.hypot(pl.x - o.centro.x, pl.z - o.centro.z) > o.raio;
             break;
@@ -12875,7 +13485,7 @@ gl_FragColor = vec4(col * a, a);
                 g.world.setMonitor?.(Math.sin(p.t * 10) * 0.5 + 0.5);
               } else {
                 p.ativo = false;
-                g.ui.toast("Cópia pausada: volte para perto do terminal e aperte E.", "ruim");
+                g.ui.toast(o.avisoPausa || "Cópia pausada: volte para perto do terminal e aperte E.", "ruim");
               }
             }
             done = p.canal >= o.segundos;
@@ -12884,7 +13494,7 @@ gl_FragColor = vec4(col * a, a);
           // Atualização 8: se o grupo do objetivo já foi todo derrotado (por exemplo antes de o objetivo começar), ele conclui sozinho
           case "contar":
           case "derrotar":
-            if (m.capitulo === 3 && o.grupo && p.t > 0.6 && g.enemies.list.some((e) => e.grupo === o.grupo) && g.enemies.groupAlive(o.grupo) === 0) done = true;
+            if (m.capitulo >= 2 && o.grupo && p.t > 0.6 && g.enemies.list.some((e) => e.grupo === o.grupo) && g.enemies.groupAlive(o.grupo) === 0) done = true;
             break;
           default:
             break;
@@ -12974,7 +13584,8 @@ gl_FragColor = vec4(col * a, a);
       };
       switch (o.tipo) {
         case "falar":
-        case "encontrar": {
+        case "encontrar":
+        case "curar": {
           const n = g.npcs.get(o.npc);
           return n ? [n.pos.clone().setY(2.2)] : [];
         }
@@ -13030,7 +13641,7 @@ gl_FragColor = vec4(col * a, a);
     return out;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/events.js
+  // js/data/events.js
   var EVENT_SPOTS = [
     [-60, 6.5],
     [-34, -6.5],
@@ -13149,7 +13760,7 @@ gl_FragColor = vec4(col * a, a);
     }
   ];
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/events.js
+  // js/game/events.js
   var LANDMARKS = [
     ["da Praça Ipê", 28, 30],
     ["do Mercadinho Sol", -15, 18],
@@ -13656,7 +14267,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/world/props.js
+  // js/world/props.js
   var MissionProps = class {
     constructor(game) {
       this.game = game;
@@ -14063,8 +14674,174 @@ gl_FragColor = vec4(col * a, a);
     return t;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/dialogues.js
+  // js/data/dialogues.js
   var DIALOGUES = {
+    // ===================== ATUALIZAÇÃO 9: CAPÍTULO 2 · LUZ EMPRESTADA =====================
+    r1_inicio: { nos: {
+      inicio: { quem: "narrador", texto: "Segunda-feira. O portão da Escola Horizonte abre com o mesmo rangido de sempre, como se o bairro não tivesse passado uma noite inteira no escuro.", proximo: "b" },
+      b: { quem: "violeta", texto: "(Pensando) No mapa do galpão tinha um alfinete em cima desta escola. Alguém daqui interessa ao Véu. Ou alguém daqui trabalha para ele." }
+    } },
+    r1_nina: { nos: {
+      inicio: { quem: "nina", texto: "Violeta! Finalmente! Bem-vinda ao Clube de Robótica, população: eu. Este é o Faísca. Ele anda, pisca e, se tudo der certo, não pega fogo.", proximo: "b" },
+      b: { quem: "nina", texto: "Você viu o professor novo de Física? Otávio Reis. Passou a semana medindo a luz das salas com um aparelhinho. Ontem perguntou de você.", escolhas: [
+        { texto: "De mim? O que ele queria saber?", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "nina", valor: 3 }] },
+        { texto: "Deve ser só curiosidade de professor.", proximo: "c2" },
+        { texto: "O Faísca é incrível, Nina.", proximo: "c3", efeitos: [{ tipo: "afinidade", npc: "nina", valor: 8 }] }
+      ] },
+      c: { quem: "nina", texto: "Se você sente dor de cabeça com luz forte. Estranho, né? Ele está no pátio, perto do prédio principal." },
+      c2: { quem: "nina", texto: "Professor que anota placa de carro? Sei não. Ele está no pátio, perto do prédio principal." },
+      c3: { quem: "nina", texto: "EU SEI! ...Ah, e o professor está no pátio, perto do prédio principal. Vai lá e depois me conta tudo." }
+    } },
+    r1_prof: { nos: {
+      inicio: { quem: "otavio", texto: "Violeta, certo? Li o seu trabalho sobre refração. Muito bom. Bom demais para quem só leu o livro.", proximo: "b" },
+      b: { quem: "otavio", texto: "Uma prova-surpresa, então. Um raio de luz sai do ar e entra na água. O que acontece com ele?", escolhas: [
+        { texto: "Fica mais lento e muda de direção.", proximo: "certo", efeitos: [{ tipo: "afinidade", npc: "otavio", valor: 8 }, { tipo: "xp", valor: 20, motivo: "Prova-surpresa" }] },
+        { texto: "Fica mais rápido e segue reto.", proximo: "errado" },
+        { texto: "Depende de quem está segurando a luz.", proximo: "ousada", efeitos: [{ tipo: "afinidade", npc: "otavio", valor: 4 }] }
+      ] },
+      certo: { quem: "otavio", texto: "Exato. A luz se dobra quando encontra resistência. Algumas pessoas também.", proximo: "fim" },
+      errado: { quem: "otavio", texto: "Ao contrário: ela desacelera e se dobra. Curioso você errar justamente essa. Quase parece de propósito.", proximo: "fim" },
+      ousada: { quem: "otavio", texto: "...Que resposta interessante. Eu tomaria cuidado com quem a escuta.", proximo: "fim" },
+      fim: { quem: "narrador", texto: "O medidor de luz no bolso do professor começa a apitar. Ele olha para o céu antes de todo mundo." }
+    } },
+    r1_desperta: { nos: {
+      inicio: { quem: "narrador", texto: "Três sentinelas descem sobre o pátio, varrendo os alunos com feixes de luz fria. Elas estão procurando uma assinatura de energia.", proximo: "b" },
+      b: { quem: "violeta", texto: "(Pensando) Elas enxergam luz. Então eu vou dar luz para elas. Toda de uma vez.", proximo: "c" },
+      c: { quem: "narrador", texto: "Novo poder: Clarão Prismático (barra 2, Y). Um leque de luz que ofusca quem estiver na frente. Máquinas entram em pane." }
+    } },
+    r1_mesa: { nos: {
+      inicio: { quem: "violeta", texto: "Trancada, mas a gaveta de baixo não. Um medidor de assinatura classe V, igual ao do galpão. E uma foto: o professor, mais novo, abraçado com... meu pai.", proximo: "b" },
+      b: { quem: "violeta", texto: 'No verso: "Daniel e eu, Observatório das Garças. A luz é emprestada, a gente devolve."' }
+    } },
+    r1_fim: { nos: {
+      inicio: { quem: "nina", texto: "Você viu aquilo?! Drones! E um clarão de todas as cores! O Faísca gravou tudo... quer dizer, gravou uma tela branca. Mas uma tela branca LINDA.", escolhas: [
+        { texto: "Que pena, eu estava no banheiro.", proximo: "b" },
+        { texto: "Nina, apaga essa gravação. Por favor.", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "nina", valor: 6 }, { tipo: "flag", id: "nina_desconfia", valor: true }] }
+      ] },
+      b: { quem: "nina", texto: "Você SEMPRE está no banheiro quando acontece coisa legal. Um dia eu descubro por quê.", proximo: "d" },
+      c: { quem: "nina", texto: "...Tá. Apagado. Não vou perguntar. Mas quando você quiser contar, eu sou ótima ouvinte e péssima fofoqueira.", proximo: "d" },
+      d: { quem: "violeta", texto: "(Pensando) O Observatório das Garças fica no parque, no fim da avenida. O Caio queria testar meus poderes lá. Acho que chegou a hora." }
+    } },
+    r2_inicio: { nos: {
+      inicio: { quem: "caio", texto: "(No rádio) Vi, estou no parque desde cedo. Trouxe lanche, cronômetro e uma prancheta. É teste de campo OFICIAL.", proximo: "b" },
+      b: { quem: "caio", texto: "(No rádio) Desce a avenida até o fim, passa a linha do trem e me encontra perto do coreto." }
+    } },
+    r2_caio: { nos: {
+      inicio: { quem: "caio", texto: 'Heroína em treinamento! Deixa eu anotar: "chegou no horário, cara de quem descobriu coisa".', proximo: "b" },
+      b: { quem: "violeta", texto: "Meu professor conhecia o meu pai. Eles tiraram uma foto no velho observatório, no fundo deste parque.", proximo: "c" },
+      c: { quem: "caio", texto: "O das ruínas? Vi, meu rádio está captando 7,7 megahertz aqui também. O Véu espalhou sensores no parque. E em lugares bem altos.", escolhas: [
+        { texto: "Então eu preciso aprender a subir mais rápido.", proximo: "d", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 4 }] },
+        { texto: "Você tem uma escada nessa mochila?", proximo: "d2", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 5 }] }
+      ] },
+      d: { quem: "caio", texto: "Olha o píer. A luz está fazendo uma coisa esquisita na água desde que você chegou. Parece que ela está esperando você." },
+      d2: { quem: "caio", texto: "Tenho sanduíche, fita isolante e fé. Agora olha o píer: a luz na água está esquisita desde que você chegou." }
+    } },
+    r2_fio: { nos: {
+      inicio: { quem: "narrador", texto: "O reflexo gruda nos dedos da Violeta e estica, fino e firme, como linha de pipa. Ela puxa. A luz puxa de volta.", proximo: "b" },
+      b: { quem: "caio", texto: 'VOCÊ TEM UM GANCHO DE LUZ?! Calma. Prancheta. "Terça: melhor dia da minha vida."', proximo: "c" },
+      c: { quem: "narrador", texto: "Novo poder: Fio de Luz (barra 2, Y). Mire a câmera num telhado, muro ou poste e o fio leva você até lá. Num inimigo leve, puxa ele até você." }
+    } },
+    r2_sensores: { nos: {
+      inicio: { quem: "caio", texto: "(No rádio) Vi, o sinal sumiu! Todos os sensores... opa. Se eles sumiram para mim, sumiram para o Véu também. Tem gente vindo pela trilha!" }
+    } },
+    r2_fim: { nos: {
+      inicio: { quem: "caio", texto: "Resultado do teste de campo: aprovada com louvor. Eu fiquei atrás do carrinho de caldo de cana o tempo todo. Estratégia.", proximo: "b" },
+      b: { quem: "caio", texto: 'Olha o que tinha dentro de um dos sensores: uma etiqueta. "Perímetro do Observatório: não entrar sem Reis." Reis é o seu professor?', escolhas: [
+        { texto: "É. E a gente vai entrar sem ele.", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 5 }] },
+        { texto: "É. Não sei mais em quem confiar.", proximo: "c2", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 5 }] }
+      ] },
+      c: { quem: "caio", texto: "Era exatamente o que eu temia que você dissesse. Vou pegar a lanterna." },
+      c2: { quem: "caio", texto: "Em mim. Sempre. Agora vamos ver o que tem embaixo daquela cúpula." }
+    } },
+    r3_inicio: { nos: {
+      inicio: { quem: "caio", texto: "(No rádio) Estou dentro do observatório! Tem um telescópio gigante, muita teia de aranha e um gerador que ainda pode funcionar.", proximo: "b" },
+      b: { quem: "caio", texto: "(No rádio) Faltam três fusíveis. Devem ter espalhado por aí quando fecharam: dois no jardim de colunas e, juro, um no telhado." }
+    } },
+    r3_gerador: { nos: {
+      inicio: { quem: "caio", texto: "Três fusíveis no lugar. Quando você ligar, vai fazer barulho. MUITO barulho. Fica perto até ele pegar." }
+    } },
+    r3_ferido: { nos: {
+      inicio: { quem: "caio", texto: "Ai. Tudo bem, tudo bem, só tropecei fugindo do drone. Meu tornozelo está do tamanho de uma manga, mas a gente tem ENERGIA!", proximo: "b" },
+      b: { quem: "violeta", texto: "(Pensando) Eu sei machucar com essa luz. Eu sei me esconder nela. Será que ela também sabe cuidar?", proximo: "c" },
+      c: { quem: "narrador", texto: "Novo poder: Aurora Restauradora (barra 2, Y). Cria uma área de luz que cura quem estiver dentro dela. Use perto do Caio." }
+    } },
+    r3_diario: { nos: {
+      inicio: { quem: "narrador", texto: "Atrás da placa do telescópio, embrulhado num pano, há um diário de capa azul. A letra é inclinada para a esquerda. Violeta conhece essa letra dos cartões de aniversário.", proximo: "b" },
+      b: { quem: "violeta", texto: '"Eles chamam de Penumbra. Querem guardar a luz das pessoas em cristal, até não sobrar nada além de sombra. Otávio e eu apagamos o que deu."', proximo: "c" },
+      c: { quem: "violeta", texto: '"Se a minha filha um dia brilhar, que seja longe deles. Violeta, a luz é emprestada. Devolva para quem precisa."' }
+    } },
+    r3_fim: { nos: {
+      inicio: { quem: "caio", texto: "Meu tornozelo está... novo? Vi, você acabou de fechar todas as farmácias do bairro.", proximo: "b" },
+      b: { quem: "caio", texto: "E olha este lugar! Mesa, energia, internet do vizinho... Eu sempre quis uma base secreta. Posso chamar de base secreta?", escolhas: [
+        { texto: "Pode. É nossa.", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 10 }] },
+        { texto: "Só se tiver sofá.", proximo: "c2", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 7 }] }
+      ] },
+      c: { quem: "caio", texto: "NOSSA BASE SECRETA! Painel de casos ali, computadores aqui, sofá para as crises existenciais. E agora, o professor." },
+      c2: { quem: "caio", texto: "Tem sofá, tem painel de casos, tem computador. E agora, o professor. Ele deve muita explicação." }
+    } },
+    r4_caio: { nos: {
+      inicio: { quem: "caio", texto: "Hoje é o Festival de Inverno. A escola devia estar cheia, mas cancelaram do nada. E adivinha quem estacionou no pátio? Van preta.", proximo: "b" },
+      b: { quem: "caio", texto: "O professor não saiu do Bloco de Ciências desde a tarde. Ou ele está com eles, ou eles estão atrás dele.", escolhas: [
+        { texto: "Vou entrar sem ser vista e perguntar para ele.", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 3 }] },
+        { texto: "Ele era amigo do meu pai. Eu preciso saber.", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 3 }] }
+      ] },
+      c: { quem: "caio", texto: "Eu fico aqui na base, de olho nos sensores. Usa a sombra dos muros e não deixa ninguém te ver." }
+    } },
+    r4_prof: { nos: {
+      inicio: { quem: "otavio", texto: "Você entrou sem um ruído. O Daniel fazia a mesma coisa. Ele me matava de susto toda semana.", proximo: "b" },
+      b: { quem: "otavio", texto: "Eu trabalhei para o Véu, Violeta. Seu pai também, até entendermos o que era o Penumbra. Ele fugiu com metade da pesquisa. Eu fiquei, para apagar o nome de vocês das listas.", escolhas: [
+        { texto: "Meu pai está vivo?", proximo: "c", efeitos: [{ tipo: "afinidade", npc: "otavio", valor: 5 }] },
+        { texto: "Por que eu deveria acreditar em você?", proximo: "c2" }
+      ] },
+      c: { quem: "otavio", texto: "Eu não sei. Mas ninguém no Véu comemorou, e eles comemoram. Pegue isto: a chave do pendrive. O que falta nele leva até o Centro.", proximo: "d" },
+      c2: { quem: "otavio", texto: "Não deveria. Deveria conferir. Pegue isto: a chave do pendrive. O que falta nele leva até o Centro.", proximo: "d" },
+      d: { quem: "narrador", texto: "Botas no corredor. O professor apaga a luz. Violeta sente o próprio coração bater devagar, cada vez mais devagar. Não é o coração. É o tempo em volta.", proximo: "e" },
+      e: { quem: "narrador", texto: "Novo poder: Bolha Lenta (barra 2, Y). Dentro dela, inimigos e disparos andam em câmera lenta. Você, não." }
+    } },
+    r4_radio: { nos: {
+      inicio: { quem: "caio", texto: "(No rádio) Vi! Os sensores da base enlouqueceram! Eles seguiram o sinal do gerador, estão entrando no parque! Volta para o observatório!" }
+    } },
+    r4_cerco: { nos: {
+      inicio: { quem: "narrador", texto: "Lanternas frias aparecem entre as árvores. Do outro lado do lago, as garças levantam voo todas de uma vez.", proximo: "b" },
+      b: { quem: "violeta", texto: '"A luz é emprestada." Então me empresta mais um pouco.', proximo: "c" },
+      c: { quem: "narrador", texto: "Novo poder: Vaga-lumes (barra 2, Y). Pequenas luzes giram em volta da Violeta e atacam sozinhas quem a ameaçar." }
+    } },
+    r4_fim: { nos: {
+      inicio: { quem: "caio", texto: "Eles recuaram! A base aguentou! Eu aguentei! Bom, eu gritei bastante, mas foram gritos de apoio.", proximo: "b" },
+      b: { quem: "violeta", texto: "O professor me deu a chave do pendrive. Ele vai sumir por um tempo, para o Véu não ligar ele a mim.", proximo: "c" },
+      c: { ramos: [{ se: { ou: [{ missao: "q1", estado: "ativa" }, { missao: "q1", estado: "concluida" }] }, proximo: "d2" }], senao: "d" },
+      d: { quem: "caio", texto: "Então me dá aqui. Com a chave, eu abro o resto dos arquivos. Tem alguma coisa grande no Centro, Vi. Eu te chamo no rádio quando souber onde.", proximo: "fim", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 5 }] },
+      d2: { quem: "caio", texto: "Agora tudo o que a gente viu no Centro faz sentido. Seu pai tentou impedir isso, Vi. E você está terminando o que ele começou.", proximo: "fim2", efeitos: [{ tipo: "afinidade", npc: "caio", valor: 5 }] },
+      fim: { quem: "narrador", texto: "Fim do Capítulo 2. No fim da rua, a leste, a torre do Centro continua acesa. O Capítulo 3 já está aberto." },
+      fim2: { quem: "narrador", texto: "Fim do Capítulo 2. O Observatório agora é a sua base." }
+    } },
+    s5_fim: { nos: {
+      inicio: { quem: "nina", texto: "A roda, a placa E a antena! Faísca, diz obrigado! ...Ele piscou. Isso foi um obrigado em robô.", proximo: "b" },
+      b: { quem: "nina", texto: "Toma, sobrou da vaquinha do clube. A vaquinha era eu, mas mesmo assim." }
+    } },
+    nina_padrao: { nos: {
+      inicio: { ramos: [
+        { se: { semFlag: "escola_aberta" }, proximo: "ferias" },
+        { se: { missao: "s5", estado: "ativa" }, proximo: "esperando" },
+        { se: { missaoDisponivel: "s5" }, proximo: "pedido" },
+        { se: { missao: "s5", estado: "concluida" }, proximo: "pos" }
+      ], senao: "normal" },
+      ferias: { quem: "nina", texto: "A escola ainda está fechada, eu só vim regar o Faísca. Quer dizer, recarregar." },
+      normal: { quem: "nina", texto: "O Faísca e eu estamos treinando para a competição estadual. Ele treina, eu como biscoito." },
+      pedido: { quem: "nina", texto: "Violeta, socorro! Depois daquela confusão o Faísca perdeu uma roda, uma placa e a antena. Devem estar pela escola. Me ajuda?", escolhas: [
+        { texto: "Claro. Ninguém fica para trás.", efeitos: [{ tipo: "missao", id: "s5" }, { tipo: "afinidade", npc: "nina", valor: 3 }], proximo: "aceito" },
+        { texto: "Agora não dá, Nina." }
+      ] },
+      aceito: { quem: "nina", texto: "Olha na quadra, no pátio e... tenta olhar para cima também. Ele saiu voando um pouquinho." },
+      esperando: { quem: "nina", texto: "Uma roda, uma placa e uma antena. O Faísca está segurando o choro. Eu também." },
+      pos: { quem: "nina", texto: "O Faísca está cem por cento! Ele até aprendeu a acenar. Mais ou menos." }
+    } },
+    otavio_padrao: { nos: {
+      inicio: { ramos: [{ se: { flag: "capitulo2" }, proximo: "pos" }, { se: { missao: "r1", estado: "concluida" }, proximo: "meio" }], senao: "normal" },
+      normal: { quem: "otavio", texto: "As aulas de Física são às terças. A curiosidade, todos os dias." },
+      meio: { quem: "otavio", texto: "Belo clarão no pátio, não acha? Fenômeno atmosférico, eu disse à diretora. Ela acreditou." },
+      pos: { quem: "otavio", texto: "Só passei para buscar umas coisas. Oficialmente, estou de licença. Extraoficialmente: seu pai teria orgulho." }
+    } },
     // ===================== ATUALIZAÇÃO 8: CAPÍTULO 3 · SOMBRAS NO CENTRO =====================
     q1_caio: { nos: {
       inicio: { quem: "caio", texto: "(No rádio) Vi, decifrei o resto do pendrive. As coordenadas apontam para a torre de transmissão do Centro, aquela que nunca apaga.", proximo: "b" },
@@ -14410,7 +15187,7 @@ gl_FragColor = vec4(col * a, a);
     ecos_fim: { nos: { inicio: { quem: "violeta", texto: "Três lembranças, um padrão: o Véu já estava na minha vida antes dos meus poderes. Talvez meus poderes sejam por causa dele." } } }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/dialogue.js
+  // js/game/dialogue.js
   var SPEAKERS = { narrador: { nome: "", cor: "#d2c8e8" } };
   var Dialogue = class {
     constructor(game) {
@@ -14544,7 +15321,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/combinations.js
+  // js/data/combinations.js
   var COMBINATIONS = [
     {
       id: "estilhaco_prismatico",
@@ -14611,7 +15388,7 @@ gl_FragColor = vec4(col * a, a);
   ];
   var COMBINATION_BY_ID = Object.fromEntries(COMBINATIONS.map((c) => [c.id, c]));
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/regions.js
+  // js/data/regions.js
   var CITY_NAME = "Nova Aurora";
   var REGIONS = [
     {
@@ -14693,15 +15470,15 @@ gl_FragColor = vec4(col * a, a);
       capitulo: 2,
       mapa: { x: 46, y: 86, w: 14, h: 10 },
       cor: "#c9a2ff",
-      descricao: "A futura base secreta da Violeta e do Caio, sob a cúpula do velho observatório.",
+      descricao: "A base secreta da Violeta e do Caio, sob a cúpula do velho observatório.",
       atividades: ["Planejar missões", "Evoluir poderes", "Painel de casos"]
     }
   ];
   var REGION_BY_ID = Object.fromEntries(REGIONS.map((r) => [r.id, r]));
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/state.js
+  // js/game/state.js
   var SAVE_KEY = "entre-sombras-save-v1";
-  var SAVE_VERSION = 6;
+  var SAVE_VERSION = 7;
   function newState() {
     return {
       versao: SAVE_VERSION,
@@ -14724,8 +15501,8 @@ gl_FragColor = vec4(col * a, a);
       inventario: { caderno: 1, barra_turbo: 1, curativo: 1 },
       missoes: {},
       flags: {},
-      afinidade: { helena: 55, caio: 60, ilda: 35, nestor: 30, bia: 20, lara: 10 },
-      // Atualização 8: Lara
+      afinidade: { helena: 55, caio: 60, ilda: 35, nestor: 30, bia: 20, lara: 10, nina: 25, otavio: 10 },
+      // Atualização 8: Lara · Atualização 9: Nina e Otávio
       ecos: [],
       tempo: "dia",
       desbloqueados: ABILITIES.filter((a) => a.desbloqueio === "inicial").map((a) => a.id),
@@ -14773,6 +15550,7 @@ gl_FragColor = vec4(col * a, a);
     for (const id of Object.keys(s.missoes || {})) if (id.startsWith("ev_")) delete s.missoes[id];
     for (const k of Object.keys(base)) if (s[k] === void 0) s[k] = base[k];
     for (const a of ABILITIES) if (s.habilidades[a.id] === void 0) s.habilidades[a.id] = a.passivo ? 0 : 1;
+    if (s.versao < 7 && s.missoes?.p5?.estado === "concluida") s.flags.cap3_livre = true;
     if (!Array.isArray(s.loadout)) s.loadout = [...DEFAULT_LOADOUT];
     if (!Array.isArray(s.loadoutAlt)) s.loadoutAlt = [...DEFAULT_LOADOUT_ALT];
     s.versao = SAVE_VERSION;
@@ -14781,10 +15559,11 @@ gl_FragColor = vec4(col * a, a);
     s.estatisticas = { ...base.estatisticas, ...s.estatisticas };
     s.afinidade ||= {};
     if (s.afinidade.lara === void 0) s.afinidade.lara = 10;
+    for (const id of ["nina", "otavio"]) if (s.afinidade[id] === void 0) s.afinidade[id] = base.afinidade[id];
     return s;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/modifiers.js
+  // js/data/modifiers.js
   var MODIFIERS = [
     {
       id: "eficiencia",
@@ -14878,7 +15657,7 @@ gl_FragColor = vec4(col * a, a);
     { id: "agressivo", nome: "Combate agressivo", mods: ["agressivo", "alcance", "sinergia"] }
   ];
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/customization.js
+  // js/data/customization.js
   var OUTFITS = [
     {
       id: "original",
@@ -15005,7 +15784,7 @@ gl_FragColor = vec4(col * a, a);
   ];
   var DEFAULT_LOOK = { traje: "original", cabelo: "curto", corCabelo: "preto", tom: "padrao", acessorios: [], energia: "roxo" };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/evolution.js
+  // js/game/evolution.js
   var NO_FATIGUE = /* @__PURE__ */ new Set(["pulso", "escudo", "flutuacao", "invisibilidade", "distorcao", "escudo_expansivo"]);
   var MULT_KEYS = /* @__PURE__ */ new Set(["custo", "custoAtivar", "dreno", "dano", "alcance", "raio", "duracao", "resistencia", "recarga", "distancia", "forca", "maximo"]);
   var INT_KEYS = /* @__PURE__ */ new Set(["custo", "custoAtivar"]);
@@ -15306,7 +16085,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/data/skilltree.js
+  // js/data/skilltree.js
   var TREE_CATEGORIES = [
     { id: "defesa", letra: "A", nome: "Controle de energia", cor: "#7ee0c3", estilo: "Guardiã", descricao: "Campos de força mais resistentes, baratos e versáteis: barreiras maiores e direcionais, proteção contra área, defesa de civis e um campo em volta do corpo." },
     { id: "furtividade", letra: "B", nome: "Invisibilidade", cor: "#b388ff", estilo: "Sombra", descricao: "Sumir por mais tempo, gastando menos, sem barulho, com ataques surpresa e invisibilidade parcial." },
@@ -16111,6 +16890,72 @@ gl_FragColor = vec4(col * a, a);
         { custo: 2, nivelReq: 9, poderes: { onda_escuridao: 2 }, efeito: "Raio 8,5 m, dano 32, cegueira 2,8 s." },
         { custo: 2, nivelReq: 13, poderes: { onda_escuridao: 3 }, efeito: "Raio 10 m, dano 44, cegueira 3,5 s, recarga 7 s." }
       ]
+    },
+    // ===================== ATUALIZAÇÃO 9: PODERES DE LUZ (Capítulo 2) =====================
+    {
+      id: "luz_clarao",
+      cat: "ataque",
+      tier: 4,
+      nome: "Clarão Prismático aprimorado",
+      icone: "lz_clarao",
+      poder: "clarao",
+      descricao: "O leque de luz fica mais largo, vai mais longe e ofusca por mais tempo.",
+      niveis: [
+        { custo: 2, nivelReq: 7, poderes: { clarao: 2 }, efeito: "Alcance 11→13 m, dano 18, atordoa 1,8 s, recarga 6 s." },
+        { custo: 2, nivelReq: 11, poderes: { clarao: 3 }, efeito: "Alcance 15 m, dano 26, atordoa 2,2 s, recarga 5 s." }
+      ]
+    },
+    {
+      id: "luz_fio",
+      cat: "mobilidade",
+      tier: 4,
+      nome: "Fio de Luz aprimorado",
+      icone: "lz_fio",
+      poder: "fio_luz",
+      descricao: "O fio alcança mais longe, puxa mais rápido e recarrega antes.",
+      niveis: [
+        { custo: 2, nivelReq: 7, poderes: { fio_luz: 2 }, efeito: "Alcance 18→23 m, custo 9, recarga 2 s." },
+        { custo: 2, nivelReq: 11, poderes: { fio_luz: 3 }, efeito: "Alcance 28 m, custo 8, recarga 1,4 s." }
+      ]
+    },
+    {
+      id: "luz_aurora",
+      cat: "defesa",
+      tier: 4,
+      nome: "Aurora Restauradora aprimorada",
+      icone: "lz_aurora",
+      poder: "aurora",
+      descricao: "A área de cura cresce, dura mais e cura mais por segundo.",
+      niveis: [
+        { custo: 2, nivelReq: 7, poderes: { aurora: 2 }, efeito: "Raio 5 m, cura 9 por segundo durante 6 s." },
+        { custo: 2, nivelReq: 11, poderes: { aurora: 3 }, efeito: "Raio 6 m, cura 12 por segundo durante 7 s, recarga 14 s." }
+      ]
+    },
+    {
+      id: "luz_bolha",
+      cat: "defesa",
+      tier: 4,
+      nome: "Bolha Lenta aprimorada",
+      icone: "lz_bolha",
+      poder: "bolha_lenta",
+      descricao: "A bolha fica maior, dura mais e deixa tudo ainda mais lento.",
+      niveis: [
+        { custo: 2, nivelReq: 7, poderes: { bolha_lenta: 2 }, efeito: "Raio 5,5 m, inimigos a 32% da velocidade por 5 s." },
+        { custo: 2, nivelReq: 11, poderes: { bolha_lenta: 3 }, efeito: "Raio 6,5 m, inimigos a 25% da velocidade por 6 s, recarga 10 s." }
+      ]
+    },
+    {
+      id: "luz_vagalumes",
+      cat: "ataque",
+      tier: 4,
+      nome: "Vaga-lumes aprimorados",
+      icone: "lz_vagalumes",
+      poder: "vagalumes",
+      descricao: "Mais luzes em volta, com mais alcance e mais dano.",
+      niveis: [
+        { custo: 2, nivelReq: 7, poderes: { vagalumes: 2 }, efeito: "4 luzes, dano 7, alcance 15 m, por 11 s." },
+        { custo: 2, nivelReq: 11, poderes: { vagalumes: 3 }, efeito: "5 luzes, dano 9, alcance 17 m, por 13 s." }
+      ]
     }
   ];
   var NODE_BY_ID = Object.fromEntries(SKILL_TREE.map((n) => [n.id, n]));
@@ -16139,7 +16984,7 @@ gl_FragColor = vec4(col * a, a);
     { id: "frag_8", pos: [-50, 15.3, 77] }
   ];
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/ui.js
+  // js/game/ui.js
   var $ = (s) => document.getElementById(s);
   var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var ICONS = {
@@ -16203,6 +17048,12 @@ gl_FragColor = vec4(col * a, a);
     controle: '<path d="M4 16c3-6 13-6 16 0"/><path d="M12 4v6M9 7l3-3 3 3"/><circle cx="12" cy="16" r="1.5"/>',
     impulsoAr: '<path d="M4 18l12-12M10 6h6v6"/><path d="M3 21h4"/>',
     exploracao: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><path d="M19 3v4M17 5h4"/>',
+    // Atualização 9: poderes de luz (Capítulo 2)
+    lz_clarao: '<path d="M4 12L20 4M4 12l17-3M4 12h17M4 12l17 3M4 12l16 8"/><circle cx="4" cy="12" r="1.8"/>',
+    lz_fio: '<path d="M4 21c1-7 5-12 13-15"/><path d="M14 3l5 2-2 5"/><circle cx="4" cy="21" r="1.5"/><path d="M9 21h12v-7"/>',
+    lz_aurora: '<path d="M5 18c0-6 2-6 2-12M10 18c0-6 2-7 2-14M15 18c0-6 2-6 2-12"/><path d="M3 21h18"/>',
+    lz_bolha: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M6.5 8.5a6.5 6.5 0 0 1 2-2"/>',
+    lz_vagalumes: '<circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="7" r="1.5"/><circle cx="19" cy="8" r="1.5"/><circle cx="12" cy="20" r="1.5"/><path d="M5 11a7.5 7.5 0 0 0 4 6.5M19 12a7.5 7.5 0 0 1-4 5.5M8 5.5a7.5 7.5 0 0 1 8 0" stroke-dasharray="1.5 2"/>',
     // Atualização 8: poderes de sombra (Capítulo 3)
     sh_teleporte: '<circle cx="6" cy="16" r="2.5" stroke-dasharray="1.5 1.5"/><circle cx="18" cy="8" r="2.5"/><path d="M8 14c2-4 5-6 8-6"/><path d="M14 6l2 2-2 2"/>',
     sh_correntes: '<ellipse cx="7" cy="12" rx="3" ry="2" transform="rotate(-35 7 12)"/><ellipse cx="12" cy="9" rx="3" ry="2" transform="rotate(-35 12 9)"/><ellipse cx="17" cy="6" rx="3" ry="2" transform="rotate(-35 17 6)"/><path d="M4 21h16"/>',
@@ -16227,6 +17078,11 @@ gl_FragColor = vec4(col * a, a);
     salto: "dash",
     prisao: "cage",
     prisao_energetica: "cage",
+    clarao: "proj",
+    fio_luz: "dash",
+    aurora: "dome",
+    bolha_lenta: "cage",
+    vagalumes: "ring",
     teleporte_sombrio: "dash",
     correntes_sombra: "cage",
     clone_sombra: "invis",
@@ -16832,7 +17688,7 @@ gl_FragColor = vec4(col * a, a);
         }).join("")}</div>`;
       }
       if (this.tab === "mapa") {
-        el.innerHTML = `<div class="maphead"><div class="seg"><button class="${this.mapMode === "bairro" ? "on" : ""}" data-mm="bairro">Vila Jacarandá</button>${this.centroAberto() ? `<button class="${this.mapMode === "centro" ? "on" : ""}" data-mm="centro">Centro</button>` : ""}<button class="${this.mapMode === "cidade" ? "on" : ""}" data-mm="cidade">${CITY_NAME}</button></div>
+        el.innerHTML = `<div class="maphead"><div class="seg"><button class="${this.mapMode === "bairro" ? "on" : ""}" data-mm="bairro">Vila Jacarandá</button>${this.parqueAberto() ? `<button class="${this.mapMode === "parque" ? "on" : ""}" data-mm="parque">Parque</button>` : ""}${this.centroAberto() ? `<button class="${this.mapMode === "centro" ? "on" : ""}" data-mm="centro">Centro</button>` : ""}<button class="${this.mapMode === "cidade" ? "on" : ""}" data-mm="cidade">${CITY_NAME}</button></div>
       <span class="legend"><i class="lg-you"></i>Você <i class="lg-obj"></i>Objetivo rastreado <i class="lg-mis"></i>Missão disponível <i class="lg-ev"></i>Chamado <i class="lg-npc"></i>Pessoas <i class="lg-enemy"></i>Inimigos</span></div>
       <div class="mapwrap"><canvas id="bigmap"></canvas><div id="region-info"></div></div>`;
         el.querySelectorAll("[data-mm]").forEach((b) => b.addEventListener("click", () => {
@@ -16846,7 +17702,7 @@ gl_FragColor = vec4(col * a, a);
         const cv = $("bigmap");
         cv.addEventListener("click", (e) => this.mapClick(e));
         this.drawBigMap();
-        this.showRegion(this.mapMode === "centro" ? REGIONS.find((r) => r.id === "centro") : REGIONS[0]);
+        this.showRegion(["centro", "parque"].includes(this.mapMode) ? REGIONS.find((r) => r.id === this.mapMode) : REGIONS[0]);
       }
     }
     missionDetail(m) {
@@ -17134,6 +17990,16 @@ gl_FragColor = vec4(col * a, a);
         ctx.fillStyle = "#34323f";
         ctx.fillRect(X(96), Y(-41), 104 * scale, 82 * scale);
       }
+      if (g.parque) {
+        ctx.fillStyle = "#2f5038";
+        ctx.fillRect(X(-52), Y(94), 104 * scale, 112 * scale);
+      }
+      for (const s of map) if (s.tipo === "lago") {
+        ctx.fillStyle = "#3f7f9e";
+        ctx.beginPath();
+        ctx.ellipse(X(s.x), Y(s.z), s.rx * scale, s.rz * scale, 0, 0, 7);
+        ctx.fill();
+      }
       for (const s of map) if (s.tipo === "rua") {
         ctx.fillStyle = "#4a4560";
         ctx.fillRect(X(s.x - s.w / 2), Y(s.z - s.d / 2), s.w * scale, s.d * scale);
@@ -17313,13 +18179,23 @@ gl_FragColor = vec4(col * a, a);
       if (this.mapMode === "bairro") {
         const scale = Math.min(W, H) / 196;
         this.drawWorld(ctx, W, H, 0, 0, scale, { labels: true });
-      } else if (this.mapMode === "centro") this.drawWorld(ctx, W, H, 147, 0, Math.min(W / 112, H / 88), { labels: true });
+      } else if (this.mapMode === "parque") this.drawWorld(ctx, W, H, 0, 150, Math.min(W / 112, H / 118), { labels: true });
+      else if (this.mapMode === "centro") this.drawWorld(ctx, W, H, 147, 0, Math.min(W / 112, H / 88), { labels: true });
       else this.drawCity(ctx, W, H);
     }
     // Atualização 8: o Centro aparece no mapa quando o Capítulo 3 começa
     centroAberto() {
       const st = this.game.state;
       return st.regiao === "centro" || !!st.missoes?.q1 || !!st.flags?.inicio_cap3;
+    }
+    // Atualização 9: escola, parque e base abrem com o Capítulo 2
+    parqueAberto() {
+      const st = this.game.state;
+      return !!st.missoes?.r2 || st.regiao === "parque";
+    }
+    regiaoAberta(id) {
+      const st = this.game.state;
+      return { escola: !!st.flags?.escola_aberta, parque: this.parqueAberto(), base: !!st.flags?.base_ativa, centro: this.centroAberto() }[id] || false;
     }
     drawCity(ctx, W, H) {
       ctx.fillStyle = "#141024";
@@ -17340,7 +18216,7 @@ gl_FragColor = vec4(col * a, a);
       ctx.setLineDash([]);
       for (const rg of REGIONS) {
         const x = rg.mapa.x / 100 * W, y = rg.mapa.y / 100 * H, w = rg.mapa.w / 100 * W, h = rg.mapa.h / 100 * H;
-        const aberta = rg.desbloqueada || rg.id === "centro" && this.centroAberto();
+        const aberta = rg.desbloqueada || this.regiaoAberta(rg.id);
         ctx.globalAlpha = aberta ? 0.9 : 0.35;
         ctx.fillStyle = rg.cor;
         ctx.beginPath();
@@ -17367,7 +18243,7 @@ gl_FragColor = vec4(col * a, a);
         ctx.textAlign = "left";
         ctx.fillText(rg.nome, x + 8, y + 19);
         ctx.font = "500 11px Outfit, system-ui, sans-serif";
-        ctx.fillText(rg.desbloqueada ? "Você está aqui" : aberta ? "Capítulo 3 · aberto" : `Capítulo ${rg.capitulo}`, x + 8, y + 34);
+        ctx.fillText(rg.desbloqueada ? this.game.player.pos.x > 95 || this.game.player.pos.z > 95 ? "Aberta" : "Você está aqui" : aberta ? `Capítulo ${rg.capitulo} · ${rg.capitulo === 3 ? "aberto" : "aberta"}` : `Capítulo ${rg.capitulo}`, x + 8, y + 34);
       }
       const v = REGIONS[0].mapa;
       const p = this.game.player.pos;
@@ -17376,6 +18252,11 @@ gl_FragColor = vec4(col * a, a);
         const cm = REGIONS.find((r) => r.id === "centro").mapa;
         px = (cm.x + (p.x - 96) / 104 * cm.w) / 100 * W;
         py = (cm.y + (p.z + 41) / 82 * cm.h) / 100 * H;
+      }
+      if (p.z > 95) {
+        const pm = REGIONS.find((r) => r.id === (p.z > 170 ? "base" : "parque")).mapa;
+        px = (pm.x + (p.x + 52) / 104 * pm.w) / 100 * W;
+        py = (pm.y + (p.z > 170 ? (p.z - 170) / 36 : (p.z - 94) / 76) * pm.h) / 100 * H;
       }
       ctx.fillStyle = "#fff";
       ctx.beginPath();
@@ -17439,11 +18320,17 @@ gl_FragColor = vec4(col * a, a);
       visao: "Visão inimiga ×",
       alerta: "Alerta inimigo ×",
       mira: "Erro na mira +",
-      janela: "Janela de combo (s)"
+      janela: "Janela de combo (s)",
+      atordoa: "Atordoa (s)",
+      cegueira: "Ofusca (s)",
+      cura: "Cura/s",
+      ritmo: "Ritmo do tempo ×",
+      quantidade: "Quantidade",
+      intervalo: "Intervalo (s)"
     }[k] || k;
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/progression.js
+  // js/game/progression.js
   var Progression = class {
     constructor(game) {
       this.game = game;
@@ -17644,7 +18531,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/combat.js
+  // js/game/combat.js
   var $2 = (s) => document.getElementById(s);
   var flat3 = (v) => new THREE.Vector3(v.x, 0, v.z);
   var h23 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -18181,8 +19068,7 @@ gl_FragColor = vec4(col * a, a);
       g.colliders.pushOut(p, 0.38, 1.7, 0.5);
       const gy = g.colliders.groundAt(p.x, p.z, p.y + 1, 0.38, 0.5);
       if (p.y < gy) p.y = gy;
-      p.x = clamp(p.x, -90, 90);
-      p.z = clamp(p.z, -90, 90);
+      clampRegiao(p);
     }
     // ======================= Investida aérea =======================
     tryDive(force = false) {
@@ -18673,7 +19559,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/powers.js
+  // js/game/powers.js
   var VIOLET3 = 10906623;
   var LILAC3 = 13808895;
   var GOLD2 = 16766346;
@@ -18684,7 +19570,7 @@ gl_FragColor = vec4(col * a, a);
   var DEFENSIVE = /* @__PURE__ */ new Set(["escudo", "barreira", "grupo", "reflexao", "escudo_expansivo", "repulsao"]);
   var ATTACKS = /* @__PURE__ */ new Set(["pulso", "disparo", "campo", "explosao", "arremesso", "impulso", "salto", "projecao", "investida", "repulsao", "contra", "emboscada", "infiltracao", "investida_aerea"]);
   var NEW_POWERS = ["projecao", "prisao_energetica", "repulsao", "plataforma_energetica", "escudo_expansivo", "distorcao", "investida"];
-  var NEW_POWER_SET = /* @__PURE__ */ new Set([...NEW_POWERS, "catapulta", "trampolim", "estilhaco", "teleporte_sombrio", "correntes_sombra", "clone_sombra", "onda_escuridao"]);
+  var NEW_POWER_SET = /* @__PURE__ */ new Set([...NEW_POWERS, "catapulta", "trampolim", "estilhaco", "teleporte_sombrio", "correntes_sombra", "clone_sombra", "onda_escuridao", "clarao", "fio_luz", "vagalumes"]);
   var MAX_MULT = 3;
   for (const c of COMBINATIONS) COMBO_BY_ID[c.id] ||= { id: c.id, nome: c.nome, bonus: c.efeito.split(". ")[0], combinacao: true };
   var Powers = class {
@@ -18809,7 +19695,7 @@ gl_FragColor = vec4(col * a, a);
         case "investida":
           return this.startCharge();
         default:
-          return this.game.sombras?.activate(id);
+          return this.game.luz?.handles(id) ? this.game.luz.activate(id) : this.game.sombras?.activate(id);
       }
     }
     begin(id) {
@@ -19850,6 +20736,7 @@ gl_FragColor = vec4(col * a, a);
       this.updateDistort(dt);
       this.updateCharge(dt);
       this.game.sombras?.update(dt);
+      this.game.luz?.update(dt);
     }
     addAfterimage(p) {
       this.afterimages.push({ p: p.clone(), t: 0.35 });
@@ -19861,7 +20748,7 @@ gl_FragColor = vec4(col * a, a);
       if (id === "plataforma_energetica") return !!this.stairs;
       if (id === "prisao_energetica") return this.cages.size > 0;
       if (id === "projecao") return this.waves.length > 0;
-      return this.game.sombras?.isActive(id) || false;
+      return this.game.sombras?.isActive(id) || this.game.luz?.isActive(id) || false;
     }
     cancelAll() {
       const g = this.game;
@@ -19889,6 +20776,7 @@ gl_FragColor = vec4(col * a, a);
       this.revealAt = 0;
       this.fadeT = 0;
       this.game.sombras?.cancelAll();
+      this.game.luz?.cancelAll();
     }
     // Novo poder liberado pela árvore: vai para a segunda barra (tecla Y)
     grant(id) {
@@ -19906,7 +20794,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/world/arena.js
+  // js/world/arena.js
   var ARENA = { x: 66, z: -76, r: 15 };
   function buildArena(game) {
     const root = new THREE.Group();
@@ -19974,7 +20862,7 @@ gl_FragColor = vec4(col * a, a);
     return { root, perches, center: new THREE.Vector3(AX, 0, AZ), r: R };
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/game/sombras.js
+  // js/game/sombras.js
   var SHADOW_POWERS = ["teleporte_sombrio", "correntes_sombra", "clone_sombra", "onda_escuridao"];
   var SHADOW_SET = new Set(SHADOW_POWERS);
   var CORE = 721684;
@@ -20055,6 +20943,7 @@ gl_FragColor = vec4(col * a, a);
         };
         CombatAI.prototype.__sombras = true;
       }
+      void self;
     }
     // Chamado por powers.preHit: golpe pelas costas depois do teleporte.
     preHit(e, amount, src) {
@@ -20640,7 +21529,7 @@ gl_FragColor = vec4(col * a, a);
     }
   };
 
-  // ../../mnt/attach/project-files/entre-sombras/js/world/centro.js
+  // js/world/centro.js
   var CENTRO = { x: 147, z: 0, minX: 96, maxX: 198, minZ: -40, maxZ: 40, entrada: { x: 100, z: 0 } };
   var TORRE = { x: 188, z: -1.5, deck: 9 };
   function seeded2(s) {
@@ -20958,7 +21847,909 @@ gl_FragColor = vec4(col * a, a);
     return { root, dyn, update, center: new THREE.Vector3(CENTRO.x, 0, CENTRO.z), praca: { x: PX, z: PZ }, estacao: { x: EX, z: EZ }, torre: TORRE };
   }
 
-  // ../../mnt/attach/project-files/entre-sombras/js/main.js
+  // js/game/luz.js
+  var LIGHT_POWERS = ["clarao", "fio_luz", "aurora", "bolha_lenta", "vagalumes"];
+  var LIGHT_SET = new Set(LIGHT_POWERS);
+  var LILAC4 = 13808895;
+  var WHITE = 16774358;
+  var TEAL2 = 8315075;
+  var ICE = 10475775;
+  var PRISMA = [16743096, 16763255, 16774304, 8315075, 7324671, 13214463];
+  var flat6 = (v) => new THREE.Vector3(v.x, 0, v.z);
+  var h26 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  var SOLID = (b) => ["predio", "caixote", "movel", "muro", "porta"].includes(b.tag);
+  var ANCHOR = (b) => SOLID(b) || b.tag === "poste" || b.tag === "limite";
+  var Luz = class {
+    constructor(game) {
+      this.game = game;
+      this.fio = null;
+      this.auroras = [];
+      this.bolhas = [];
+      this.orbes = null;
+      this.orbGeo = new THREE.SphereGeometry(0.13, 12, 10);
+      this.haloGeo = new THREE.SphereGeometry(0.26, 12, 10);
+      this.orbMat = new THREE.MeshBasicMaterial({ color: 16774876, toneMapped: false });
+      this.haloMat = new THREE.MeshBasicMaterial({ color: LILAC4, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      this.fioMat = new THREE.MeshBasicMaterial({ color: 15127295, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      this.fioMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 6), this.fioMat);
+      this.fioMesh.visible = false;
+      this.fioMesh.frustumCulled = false;
+      game.scene.add(this.fioMesh);
+      this.patchEnemies();
+    }
+    get ab() {
+      return this.game.abilities;
+    }
+    get pw() {
+      return this.game.powers;
+    }
+    handles(id) {
+      return LIGHT_SET.has(id);
+    }
+    // Dentro da Bolha Lenta o tempo do inimigo passa mais devagar (movimento, ataques e recargas dele).
+    patchEnemies() {
+      if (Enemy.prototype.__luz) return;
+      const up = Enemy.prototype.update;
+      Enemy.prototype.update = function(dt) {
+        return up.call(this, this.alive ? dt * (this.game.luz?.slowFor(this) ?? 1) : dt);
+      };
+      Enemy.prototype.__luz = true;
+    }
+    slowFor(e) {
+      let k = 1;
+      for (const b of this.bolhas) if (e.center().distanceTo(b.c) < b.R + (e.type.raio || 0.5) * 0.5) k = Math.min(k, e.boss ? 0.5 + b.pr.ritmo * 0.5 : b.pr.ritmo);
+      return k;
+    }
+    // Recompensa de missão: desperta o poder e põe na barra 2.
+    awaken(id) {
+      const g = this.game, had = g.state.desbloqueados.includes(id);
+      g.powers.grant(id);
+      if (had) return;
+      const a = ABILITY_BY_ID[id], p = g.player.pos;
+      g.audio.play("nivel");
+      PRISMA.forEach((color, i) => g.particles.ring(p.x, p.y + 0.3 + i * 0.25, p.z, 1.6, 14, { color, speed: 3 + i * 0.4, life: 0.9 }));
+      g.fx.shockwave(p.clone().setY(p.y + 1), 3, LILAC4, 0.6);
+      g.ui.banner(`Novo poder de luz: ${a.nome}`, `${a.subtitulo}. Fica na barra 2 (Y).`);
+    }
+    activate(id) {
+      switch (id) {
+        case "clarao":
+          return this.flash();
+        case "fio_luz":
+          return this.grapple();
+        case "aurora":
+          return this.heal();
+        case "bolha_lenta":
+          return this.bubble();
+        case "vagalumes":
+          return this.fireflies();
+        default:
+          return void 0;
+      }
+    }
+    isActive(id) {
+      if (id === "fio_luz") return !!this.fio;
+      if (id === "aurora") return this.auroras.length > 0;
+      if (id === "bolha_lenta") return this.bolhas.length > 0;
+      if (id === "vagalumes") return !!this.orbes;
+      return false;
+    }
+    // ======================= 1. Clarão Prismático =======================
+    flash() {
+      const g = this.game, ab = this.ab, pl = g.player, id = "clarao";
+      const pr = this.pw.begin(id);
+      if (!pr) return;
+      pl.cast = 0.4;
+      ab.setPose("clarao", 0.45);
+      const f = pl.forward(), o = pl.pos.clone().setY(pl.pos.y + 1.4), ang = Math.acos(clamp(pr.arco, -1, 1));
+      PRISMA.forEach((color, i) => {
+        const a = ((i + 0.5) / PRISMA.length * 2 - 1) * ang, d = f.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a);
+        const geo = new THREE.ConeGeometry(pr.alcance * Math.tan(ang / PRISMA.length) * 1.1, pr.alcance, 12, 1, true);
+        geo.translate(0, -pr.alcance / 2, 0);
+        const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(o);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d);
+        g.fx.add(m, 0.5, (t) => {
+          m.scale.set(1, Math.min(1, 0.3 + t * 4), 1);
+          mat.opacity = 0.5 * (1 - t) * (1 - t);
+        }, () => {
+          geo.dispose();
+          mat.dispose();
+        });
+        for (let k = 0; k < 7; k++) {
+          const s = rand(9, 20);
+          g.particles.spawn(o.x, o.y, o.z, { vx: d.x * s, vy: rand(-1, 2.5), vz: d.z * s, life: 0.5, size: 0.4, color });
+        }
+      });
+      g.fx.shockwave(o.clone().addScaledVector(f, 0.8), 1.6, WHITE, 0.25);
+      g.audio.play("luzClarao");
+      g.camRig.shake(0.12);
+      ab.revealOnAttack(false);
+      ab.noise(pl.pos, 8);
+      let n = 0;
+      for (const e of g.enemies.alive()) {
+        const c = e.center(), to = c.clone().sub(o), d = to.length();
+        if (d > pr.alcance + 0.5 || d > 1.5 && flat6(to).normalize().dot(f) < pr.arco) continue;
+        if (g.colliders.raycast(o.x, o.y, o.z, c.x, c.y, c.z, SOLID)) continue;
+        const maquina = !!e.type.voa;
+        e.ai?.cancelAct?.();
+        e.damage(pr.dano * (maquina ? 2 : 1), flat6(to).normalize(), pr.atordoa, 2, id);
+        if (!e.alive) {
+          n++;
+          g.missions.notify("ofuscado");
+          continue;
+        }
+        if (!e.boss) {
+          e.stun = Math.max(e.stun, pr.atordoa * (maquina ? 1.4 : 1));
+          e._cegoAte = g.time + pr.cegueira;
+          if (e.state === "combate") {
+            e.state = "busca";
+            e.searchT = pr.cegueira + 2;
+            e.lostT = 4;
+          }
+          e.detect = Math.min(e.detect, 0.2);
+        }
+        g.combat?.num(c.setY(e.headY + 0.3), maquina ? "Pane!" : "Ofuscado", "interrompido");
+        n++;
+        g.missions.notify("ofuscado");
+      }
+      if (n > 1) g.ui.toast(`${n} inimigos ofuscados`, "info");
+    }
+    // ======================= 2. Fio de Luz =======================
+    // Procura onde o fio prende: topo de um prédio, muro ou poste (sobe até ele) ou a própria parede.
+    anchor(range) {
+      const g = this.game, pl = g.player, col = g.colliders;
+      const o = pl.pos.clone().setY(pl.pos.y + 1.5), d = this.ab.aimDir();
+      if (flat6(d).normalize().dot(pl.forward()) < 0.1 && Math.abs(d.y) < 0.9) d.copy(pl.forward());
+      const hit = col.raycast(o.x, o.y, o.z, o.x + d.x * range, o.y + d.y * range, o.z + d.z * range, ANCHOR);
+      if (!hit || hit.box.tag === "limite") return null;
+      const p = o.clone().addScaledVector(d, range * hit.t), b = hit.box, back = flat6(d).normalize();
+      const perto = p.clone().addScaledVector(back, -0.65);
+      if (b.max.y - p.y < 5 && b.max.y > pl.pos.y + 0.6) {
+        const dest = new THREE.Vector3(clamp(p.x + back.x * 0.7, b.min.x + 0.1, b.max.x - 0.1), b.max.y, clamp(p.z + back.z * 0.7, b.min.z + 0.1, b.max.z - 0.1));
+        const y = b.max.y + 1;
+        const livre = !col.pointInside(dest.x, y, dest.z, SOLID) && !col.raycast(perto.x, p.y, perto.z, perto.x, y, perto.z, SOLID) && !col.raycast(perto.x, y, perto.z, dest.x, y, dest.z, SOLID);
+        if (livre) return { p, dest, via: perto.clone().setY(b.max.y + 0.5) };
+      }
+      if (h26(perto, pl.pos) < 2 && Math.abs(p.y - o.y) < 2) return null;
+      const pe = perto.clone().setY(Math.max(pl.pos.y, p.y - 1.4));
+      if (col.pointInside(pe.x, pe.y + 0.9, pe.z, SOLID)) return null;
+      return { p, dest: pe, via: null };
+    }
+    grapple() {
+      const g = this.game, ab = this.ab, pl = g.player, id = "fio_luz";
+      if (this.fio) return;
+      if (!ab.ready(id)) {
+        ab.notReady(id);
+        return;
+      }
+      const pr0 = ab.p(id), o = pl.pos.clone().setY(pl.pos.y + 1.3);
+      const alvo = ab.aimTarget(o, ab.aimDir(), pr0.alcance, 0.985);
+      const c = alvo?.center();
+      if (alvo && !g.colliders.raycast(o.x, o.y, o.z, c.x, c.y, c.z, SOLID)) {
+        if (alvo.boss || (alvo.type.poise || 0) >= 0.4) {
+          g.combat?.num(c.setY(alvo.headY + 0.3), "Pesado demais", "resiste");
+          g.audio.play("semEnergia");
+          return;
+        }
+        const pr2 = this.pw.begin(id);
+        if (!pr2) return;
+        pl.cast = 0.35;
+        ab.setPose("fio", 0.4);
+        g.audio.play("luzFio");
+        ab.revealOnAttack(false);
+        const dist = Math.max(0, h26(alvo.pos, pl.pos) - 2.2), dir = flat6(pl.pos.clone().sub(alvo.pos)).normalize();
+        alvo.ai?.cancelAct?.();
+        alvo.damage(pr2.dano, dir, 0.9, 0, id);
+        if (alvo.alive) {
+          alvo.stun = Math.max(alvo.stun, 0.9);
+          alvo.knock.copy(dir).multiplyScalar(dist * 5);
+        }
+        this.fio = { alvo, p: c.clone(), t: 0, dur: 0.35 };
+        g.missions.notify("fio", { id });
+        return;
+      }
+      const a = this.anchor(pr0.alcance);
+      if (!a) {
+        g.ui.toast("Mire a câmera numa parede, telhado ou poste para prender o Fio de Luz", "info");
+        g.audio.play("semEnergia");
+        return;
+      }
+      const pr = this.pw.begin(id);
+      if (!pr) return;
+      const from = pl.pos.clone(), len = from.distanceTo(a.dest);
+      pl.cast = 0.2;
+      ab.setPose("fio", 0.6);
+      g.audio.play("luzFio");
+      this.fio = { p: a.p, from, via: a.via, to: a.dest, t: 0, dur: clamp(len / pr.velocidade, 0.25, 1.1) };
+      g.particles.burst(a.p.x, a.p.y, a.p.z, 16, { speed: 4, color: LILAC4, size: 0.35, life: 0.4 });
+      g.missions.notify("fio", { id });
+    }
+    updateFio(dt) {
+      const f = this.fio, g = this.game, pl = g.player;
+      if (!f) {
+        this.fioMesh.visible = false;
+        return;
+      }
+      f.t += dt;
+      const k = clamp(f.t / f.dur, 0, 1);
+      if (f.alvo) {
+        if (f.alvo.alive) f.p.copy(f.alvo.center());
+      } else {
+        const e = k * k * (3 - 2 * k), p = pl.pos;
+        if (f.via && e < 0.8) p.lerpVectors(f.from, f.via, e / 0.8);
+        else if (f.via) p.lerpVectors(f.via, f.to, (e - 0.8) / 0.2);
+        else p.lerpVectors(f.from, f.to, e);
+        pl.vel.set(0, 0, 0);
+        pl.grounded = false;
+        pl.doubleJumped = false;
+        pl.invuln = Math.max(pl.invuln, 0.1);
+        if (Math.random() < 0.8) g.particles.spawn(p.x, p.y + 0.8, p.z, { life: 0.4, size: 0.4, color: LILAC4 });
+      }
+      const mao = pl.pos.clone().setY(pl.pos.y + 1.45), d = f.p.clone().sub(mao), len = Math.max(0.05, d.length());
+      this.fioMesh.visible = true;
+      this.fioMesh.position.copy(mao).addScaledVector(d, 0.5);
+      this.fioMesh.scale.set(1, len, 1);
+      this.fioMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      if (k >= 1) {
+        this.fio = null;
+        this.fioMesh.visible = false;
+        if (!f.alvo) {
+          pl.pos.copy(f.to);
+          pl.vel.set(0, f.via ? 0 : 3.5, 0);
+          g.fx.groundRing(pl.pos, 1.4, LILAC4, 0.35);
+        }
+      }
+    }
+    // ======================= 3. Aurora Restauradora =======================
+    heal() {
+      const g = this.game, ab = this.ab, pl = g.player, id = "aurora";
+      const pr = this.pw.begin(id);
+      if (!pr) return;
+      pl.cast = 0.5;
+      ab.setPose("aurora", 0.7);
+      const c = pl.pos.clone(), grp = new THREE.Group();
+      grp.position.copy(c);
+      const mats = [TEAL2, LILAC4, ICE].map((color, i) => {
+        const mat = energyMaterial({ jogador: i === 1, color, opacity: 0.5, density: 5 });
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(pr.raio * (1 - i * 0.12), pr.raio * (1 - i * 0.12), 2.6 - i * 0.4, 40, 1, true), mat);
+        m.position.y = 1.3 - i * 0.2;
+        grp.add(m);
+        return { m, mat };
+      });
+      const discMat = new THREE.MeshBasicMaterial({ color: TEAL2, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(pr.raio, 40), discMat);
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.07;
+      grp.add(disc);
+      g.scene.add(grp);
+      this.auroras.push({ c, pr, t: 0, dur: pr.duracao, grp, mats, disc, discMat, num: 0, curado: 0 });
+      g.fx.groundRing(c, pr.raio, TEAL2, 0.6);
+      g.audio.play("luzAurora");
+    }
+    updateAuroras(dt) {
+      const g = this.game, st = g.state.player;
+      for (let i = this.auroras.length - 1; i >= 0; i--) {
+        const a = this.auroras[i];
+        a.t += dt;
+        const f = Math.min(1, a.t / 0.4) * clamp((a.dur - a.t) / 0.8, 0, 1);
+        a.mats.forEach(({ m, mat }, k) => {
+          mat.uniforms.uFade.value = f * (0.42 + Math.sin(a.t * 2 + k * 2) * 0.12);
+          m.rotation.y += dt * (k % 2 ? -0.5 : 0.4);
+        });
+        a.discMat.opacity = 0.16 * f;
+        const dentro = (p) => h26(p, a.c) < a.pr.raio && Math.abs(p.y - a.c.y) < 3;
+        if (dentro(g.player.pos) && st.vida > 0) {
+          const v = Math.min(st.vidaMax - st.vida, a.pr.cura * dt);
+          st.vida += v;
+          a.curado += v;
+        }
+        for (const cv of g.npcs.activeCivilians()) if (dentro(cv.pos)) cv.hp = Math.min(cv.maxHp, cv.hp + a.pr.cura * dt);
+        a.num += dt;
+        if (a.num >= 1) {
+          a.num = 0;
+          if (a.curado >= 1) g.combat?.num(g.player.pos.clone().setY(g.player.pos.y + 2.2), `+${Math.round(a.curado)}`, "perfeito");
+          a.curado = 0;
+        }
+        if (Math.random() < dt * 26) {
+          const an = rand(0, 6.28), r = Math.sqrt(Math.random()) * a.pr.raio;
+          g.particles.spawn(a.c.x + Math.cos(an) * r, a.c.y + 0.1, a.c.z + Math.sin(an) * r, { vy: rand(1, 2.2), life: 1, size: 0.3, color: Math.random() < 0.5 ? TEAL2 : LILAC4, drag: 0.4 });
+        }
+        if (a.t >= a.dur) {
+          this.dropAurora(a);
+          this.auroras.splice(i, 1);
+        }
+      }
+    }
+    dropAurora(a) {
+      this.game.scene.remove(a.grp);
+      a.mats.forEach(({ m, mat }) => {
+        m.geometry.dispose();
+        mat.disposeEnergy();
+      });
+      a.disc.geometry.dispose();
+      a.discMat.dispose();
+    }
+    // ======================= 4. Bolha Lenta =======================
+    bubble() {
+      const g = this.game, ab = this.ab, pl = g.player, id = "bolha_lenta";
+      if (!ab.ready(id)) {
+        ab.notReady(id);
+        return;
+      }
+      const pr0 = ab.p(id), alvo = this.pw.pickTarget(pr0.alcance, 0.3);
+      const c = alvo ? alvo.center() : pl.pos.clone().addScaledVector(pl.forward(), Math.min(6, pr0.alcance)).setY(pl.pos.y + 1);
+      const pr = this.pw.begin(id);
+      if (!pr) return;
+      pl.cast = 0.4;
+      ab.setPose("bolha", 0.5);
+      const mat = energyMaterial({ jogador: true, color: ICE, opacity: 0.6, density: 9 });
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), mat);
+      m.position.copy(c);
+      m.scale.setScalar(0.1);
+      g.scene.add(m);
+      this.bolhas.push({ c, R: pr.raio, pr, t: 0, dur: pr.duracao, m, mat, vistos: /* @__PURE__ */ new Set() });
+      g.fx.groundRing(c.clone().setY(pl.pos.y), pr.raio, ICE, 0.6);
+      g.audio.play("luzBolha");
+      ab.noise(pl.pos, 5);
+    }
+    updateBolhas(dt) {
+      const g = this.game;
+      for (let i = this.bolhas.length - 1; i >= 0; i--) {
+        const b = this.bolhas[i];
+        b.t += dt;
+        const k = clamp(b.t / 0.3, 0, 1), fim = clamp((b.dur - b.t) / 0.4, 0, 1);
+        b.m.scale.setScalar(b.R * (1 - Math.pow(1 - k, 3)) * (0.9 + fim * 0.1));
+        b.m.rotation.y += dt * 0.25;
+        b.mat.uniforms.uFade.value = 0.55 * fim;
+        for (const e of g.enemies.alive()) if (!b.vistos.has(e) && e.center().distanceTo(b.c) < b.R) {
+          b.vistos.add(e);
+          g.combat?.num(e.center().setY(e.headY + 0.3), "Lento", "interrompido");
+          g.missions.notify("desacelerado");
+        }
+        for (const s of g.enemies.shots) if (!s.refletido && s.pos.distanceTo(b.c) < b.R) {
+          s.pos.addScaledVector(s.vel, -dt * (1 - b.pr.ritmo));
+          s.mesh.position.copy(s.pos);
+          s.life += dt * (1 - b.pr.ritmo);
+        }
+        if (Math.random() < dt * 14) {
+          const v = new THREE.Vector3(rand(-1, 1), rand(-0.4, 1), rand(-1, 1)).normalize().multiplyScalar(b.R * rand(0.4, 0.95)).add(b.c);
+          g.particles.spawn(v.x, v.y, v.z, { life: 1.1, size: 0.24, color: ICE, vy: 0.2 });
+        }
+        if (b.t >= b.dur) {
+          g.scene.remove(b.m);
+          b.m.geometry.dispose();
+          b.mat.disposeEnergy();
+          this.bolhas.splice(i, 1);
+        }
+      }
+    }
+    // ======================= 5. Vaga-lumes =======================
+    fireflies() {
+      const g = this.game, ab = this.ab, id = "vagalumes";
+      if (this.orbes) return;
+      const pr = this.pw.begin(id);
+      if (!pr) return;
+      g.player.cast = 0.3;
+      ab.setPose("vagalumes", 0.6);
+      const list = [];
+      for (let i = 0; i < pr.quantidade; i++) {
+        const o = new THREE.Group();
+        o.add(new THREE.Mesh(this.orbGeo, this.orbMat), new THREE.Mesh(this.haloGeo, this.haloMat));
+        g.scene.add(o);
+        list.push({ o, cd: 0.5 + i * (pr.intervalo / pr.quantidade), fase: i / pr.quantidade * Math.PI * 2 });
+      }
+      this.orbes = { pr, t: 0, list };
+      g.audio.play("luzVagalumes");
+    }
+    updateOrbes(dt) {
+      const w = this.orbes, g = this.game;
+      if (!w) return;
+      w.t += dt;
+      const p = g.player.pos, inv = this.ab.invisible, sobe = Math.min(1, w.t / 0.4);
+      this.haloMat.opacity = w.pr.duracao - w.t < 1.5 && Math.sin(w.t * 20) < 0 ? 0.08 : 0.35;
+      for (const v of w.list) {
+        const a = w.t * 2.2 + v.fase;
+        v.o.visible = !inv;
+        v.o.position.set(p.x + Math.cos(a) * 1.15 * sobe, p.y + 1.5 + Math.sin(w.t * 3 + v.fase) * 0.25, p.z + Math.sin(a) * 1.15 * sobe);
+        if (!inv && Math.random() < 0.18) g.particles.spawn(v.o.position.x, v.o.position.y, v.o.position.z, { life: 0.35, size: 0.22, color: WHITE });
+        v.cd -= dt;
+        if (v.cd > 0 || inv) continue;
+        const o = v.o.position;
+        let alvo = null, bd = w.pr.alcance;
+        for (const e of g.enemies.alive()) {
+          if (e.type.foge && !e.fleeing) continue;
+          if (e.state === "patrulha" && !e.boss) continue;
+          const c2 = e.center(), d = c2.distanceTo(o);
+          if (d > bd) continue;
+          if (g.colliders.raycast(o.x, o.y, o.z, c2.x, c2.y, c2.z, SOLID)) continue;
+          bd = d;
+          alvo = e;
+        }
+        if (!alvo) {
+          v.cd = 0.25;
+          continue;
+        }
+        v.cd = w.pr.intervalo;
+        const c = alvo.center();
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([o.clone(), c]), new THREE.LineBasicMaterial({ color: 16773320, transparent: true, opacity: 1, blending: THREE.AdditiveBlending }));
+        g.fx.add(line, 0.18, (t) => {
+          line.material.opacity = 1 - t;
+        }, () => {
+          line.geometry.dispose();
+          line.material.dispose();
+        });
+        for (let i = 1; i < 6; i++) {
+          const q = o.clone().lerp(c, i / 6);
+          g.particles.spawn(q.x, q.y, q.z, { life: 0.25, size: 0.35, color: WHITE });
+        }
+        alvo.damage(w.pr.dano, flat6(c.clone().sub(o)).normalize(), 0.1, 1.5, "vagalumes");
+        g.audio.play("luzPicada");
+      }
+      if (w.t >= w.pr.duracao) this.endOrbes();
+    }
+    endOrbes() {
+      if (!this.orbes) return;
+      for (const v of this.orbes.list) {
+        const p = v.o.position;
+        this.game.particles.burst(p.x, p.y, p.z, 6, { speed: 2, color: WHITE, size: 0.25, life: 0.4 });
+        this.game.scene.remove(v.o);
+      }
+      this.orbes = null;
+    }
+    // ======================= Loop =======================
+    update(dt) {
+      this.updateFio(dt);
+      this.updateAuroras(dt);
+      this.updateBolhas(dt);
+      this.updateOrbes(dt);
+    }
+    cancelAll() {
+      this.fio = null;
+      this.fioMesh.visible = false;
+      this.auroras.forEach((a) => this.dropAurora(a));
+      this.auroras = [];
+      for (const b of this.bolhas) {
+        this.game.scene.remove(b.m);
+        b.m.geometry.dispose();
+        b.mat.disposeEnergy();
+      }
+      this.bolhas = [];
+      this.endOrbes();
+    }
+  };
+
+  // js/world/parque.js
+  var OBSERVATORIO = { x: 0, z: 182 };
+  var BLOCO = { x: -31, z: -79 };
+  var LAGO = { x: -28, z: 138, rx: 17, rz: 14 };
+  function seeded3(s) {
+    return () => {
+      s = s * 16807 % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+  function buildParque(game) {
+    const root = new THREE.Group();
+    root.name = "parque";
+    game.scene.add(root);
+    const dyn = new THREE.Group();
+    dyn.name = "parque-dyn";
+    game.scene.add(dyn);
+    const c = game.colliders, map = game.world.map, its = game.world.interactables;
+    const rng = seeded3(57);
+    const put = (g, m, x, y, z, cast, recv) => {
+      m.position.set(x, y, z);
+      m.castShadow = cast;
+      m.receiveShadow = recv;
+      g.add(m);
+      return m;
+    };
+    const add = (m, x = 0, y = 0, z = 0, cast = true, recv = true) => put(root, m, x, y, z, cast, recv);
+    const addDyn = (m, x = 0, y = 0, z = 0, g = dyn) => put(g, m, x, y, z, false, false);
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const Cy = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
+    const glass = () => (GFX_STYLE.atual === "realista" ? GFX_GLASS?.std : GFX_GLASS?.basic) || toonK("metal", "#26304a");
+    const flat7 = (geo, mat, x, y, z) => {
+      const m = add(new THREE.Mesh(geo, mat), x, y, z, false, true);
+      m.rotation.x = -Math.PI / 2;
+      return m;
+    };
+    const placa = (texto, bg, fg, w, h, x, y, z, ry = 0) => {
+      const cv = document.createElement("canvas");
+      cv.width = 512;
+      cv.height = Math.round(512 * h / w);
+      const g = cv.getContext("2d");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 512, cv.height);
+      let f = cv.height * 0.6;
+      g.fillStyle = fg;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      do {
+        g.font = `900 ${f}px system-ui, sans-serif`;
+        f -= 2;
+      } while (g.measureText(texto).width > 470 && f > 10);
+      g.fillText(texto, 256, cv.height / 2);
+      const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), toneMapped: false })), x, y, z, false);
+      m.rotation.y = ry;
+      m.userData.semAO = true;
+      return m;
+    };
+    const wood = toonK("madeira", "#8a5a3a"), woodD = toonK("madeira", "#5f3d28"), iron = toonK("metal", "#2b2a36");
+    const pedra = toonK("concreto", "#a9a294"), pedraE = toonK("concreto", "#7d776c"), trilha = toonK("piso", "#c2a981");
+    flat7(new THREE.PlaneGeometry(7, 80), trilha, 0, 0.03, 133);
+    flat7(new THREE.CircleGeometry(9, 40), trilha, 0, 0.034, 122);
+    flat7(new THREE.PlaneGeometry(22, 4), trilha, 13, 0.032, 122);
+    flat7(new THREE.PlaneGeometry(9, 4), trilha, -8, 0.032, 138);
+    flat7(new THREE.CircleGeometry(16, 44), toonK("concreto", "#8d877b"), 0, 0.036, 178);
+    map.push({ tipo: "rua", x: 0, z: 133, w: 7, d: 80 });
+    map.push({ tipo: "rua", x: 13, z: 122, w: 22, d: 4 });
+    const hedge = toonK("folhagem", "#2f5a3a");
+    const mz = (95 + PARQUE.maxZ) / 2, lz = PARQUE.maxZ - 95;
+    [[PARQUE.minX, mz, 2, lz], [PARQUE.maxX, mz, 2, lz], [0, PARQUE.maxZ, 106, 2]].forEach(([x, z, w, d]) => {
+      add(new THREE.Mesh(B(w, 2.6, d), hedge), x, 1.3, z);
+      c.add(x - w / 2, 0, z - d / 2, x + w / 2, 30, z + d / 2, "limite");
+    });
+    [-5.4, 5.4].forEach((x) => {
+      add(new THREE.Mesh(B(1.1, 5, 1.1), pedra), x, 2.5, 98);
+      add(new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), pedraE), x, 5.5, 98);
+      c.addCentered(x, 0, 98, 1.1, 5, 1.1, "muro");
+    });
+    add(new THREE.Mesh(B(10.8, 1.3, 0.3), woodD), 0, 4.9, 98);
+    placa("PARQUE DAS GARÇAS", "#234a35", "#f3ecd0", 9.4, 1, 0, 4.9, 97.83, Math.PI);
+    const toldos = ["#d9503a", "#f2a03d", "#3d8bff", "#8fc46a"];
+    [[-9, 104], [9, 104], [-9, 111], [9, 111]].forEach(([x, z], i) => {
+      add(new THREE.Mesh(B(4, 1, 1.6), wood), x, 0.5, z);
+      for (const dx of [-1.9, 1.9]) add(new THREE.Mesh(B(0.12, 2.8, 0.12), woodD), x + dx, 1.4, z, false);
+      for (let k = 0; k < 5; k++) add(new THREE.Mesh(B(0.9, 0.12, 2.8), toonK("tecido", k % 2 ? "#fff1d6" : toldos[i])), x - 1.8 + k * 0.9, 2.85, z, k === 2);
+      for (let k = 0; k < 5; k++) add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), toonK("folhagem", ["#ff8a3d", "#d33b3b", "#8fc46a", "#ffd23f"][(k + i) % 4])), x - 1.4 + k * 0.7, 1.15, z, false);
+      c.addCentered(x, 0, z, 4, 1, 1.6, "movel");
+    });
+    map.push({ tipo: "praca", x: 0, z: 108, r: 5, nome: "Feira de Domingo" });
+    const CX = 0, CZ = 122;
+    add(new THREE.Mesh(Cy(3.6, 3.9, 0.4, 8), pedra), CX, 0.2, CZ);
+    c.addCentered(CX, 0, CZ, 6.4, 0.4, 6.4, "caixote");
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + Math.PI / 8;
+      const x = CX + Math.cos(a) * 3.2, z = CZ + Math.sin(a) * 3.2;
+      add(new THREE.Mesh(Cy(0.1, 0.12, 3.4, 8), toonK("metal", "#e8e2d2")), x, 2.1, z);
+      c.addCentered(x, 0, z, 0.25, 3.7, 0.25, "poste");
+    }
+    add(new THREE.Mesh(Cy(3.2, 4.3, 0.7, 8), toonK("telhado", "#5a7d8a")), CX, 4.05, CZ);
+    add(new THREE.Mesh(Cy(0.3, 0.3, 0.6, 8), toonK("metal", "#d9b45a")), CX + 1.8, 4.6, CZ + 1.6, false);
+    c.addCentered(CX, 3.75, CZ, 6.2, 0.65, 6.2, "caixote");
+    map.push({ tipo: "torre", x: CX, z: CZ, r: 3.8, nome: "Coreto" });
+    const borda = flat7(new THREE.CircleGeometry(1, 48), toonK("concreto", "#a39a84"), LAGO.x, 0.04, LAGO.z);
+    borda.scale.set(LAGO.rx + 0.9, LAGO.rz + 0.9, 1);
+    const aguaM = new THREE.MeshBasicMaterial({ color: 5216184, transparent: true, opacity: 0.8, depthWrite: false });
+    const agua = addDyn(new THREE.Mesh(new THREE.CircleGeometry(1, 48), aguaM), LAGO.x, 0.09, LAGO.z);
+    agua.rotation.x = -Math.PI / 2;
+    agua.scale.set(LAGO.rx, LAGO.rz, 1);
+    for (let i = 0; i < 26; i++) {
+      const a = i / 26 * Math.PI * 2;
+      if (Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) > 0) continue;
+      const s = 0.35 + rng() * 0.4;
+      add(new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), pedraE), LAGO.x + Math.cos(a) * (LAGO.rx + 0.5), s * 0.35, LAGO.z + Math.sin(a) * (LAGO.rz + 0.5));
+    }
+    add(new THREE.Mesh(B(13, 0.18, 2.6), wood), -17, 0.36, 138);
+    for (let i = 0; i < 6; i++) for (const dz of [-1.2, 1.2]) add(new THREE.Mesh(Cy(0.1, 0.1, 0.9, 6), woodD), -11.4 - i * 2.4, 0.45, 138 + dz, false);
+    c.addCentered(-17, 0, 138, 13, 0.45, 2.6, "caixote");
+    for (let i = 0; i < 9; i++) {
+      const a = rng() * 6.28, r = 0.4 + rng() * 0.45;
+      const v = flat7(new THREE.CircleGeometry(0.5 + rng() * 0.3, 10, 0.4, 5.6), toonK("folhagem", "#4f8a4a"), LAGO.x + Math.cos(a) * LAGO.rx * r, 0.11, LAGO.z + Math.sin(a) * LAGO.rz * r);
+      v.rotation.z = rng() * 6;
+    }
+    map.push({ tipo: "lago", x: LAGO.x, z: LAGO.z, rx: LAGO.rx, rz: LAGO.rz, r: LAGO.rx, nome: "Lago das Garças" });
+    const PX = -40, PZ = 155;
+    [[0, 0, 7, 2.2, 6], [-0.6, 0.3, 5, 4, 4.4], [-0.9, 0.4, 3.4, 5.6, 3.2]].forEach(([dx, dz, w, h, d]) => {
+      add(new THREE.Mesh(B(w, h, d), pedraE), PX + dx, h / 2, PZ + dz);
+      c.addCentered(PX + dx, 0, PZ + dz, w, h, d, "caixote");
+    });
+    map.push({ tipo: "casa", x: PX, z: PZ, w: 7, d: 6, cor: "#7d776c", nome: "Pedra da Garça", topo: 5.6, plano: true });
+    const branco = toonK("tecido", "#f7f5ef"), bico = toonK("plastico", "#f2a03d"), perna = toonK("metal", "#4a4438");
+    const garca = (x, y, z, r) => {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = r;
+      const m = (geo, mat, px, py, pz, rx = 0) => {
+        const o = new THREE.Mesh(geo, mat);
+        o.position.set(px, py, pz);
+        o.rotation.x = rx;
+        o.castShadow = true;
+        g.add(o);
+        return o;
+      };
+      for (const s of [-0.08, 0.08]) m(Cy(0.018, 0.018, 0.7, 5), perna, s, 0.35, 0);
+      const corpo = m(new THREE.SphereGeometry(0.24, 10, 8), branco, 0, 0.85, 0);
+      corpo.scale.set(0.8, 0.8, 1.5);
+      m(Cy(0.045, 0.07, 0.6, 6), branco, 0, 1.2, 0.3, 0.35);
+      m(new THREE.SphereGeometry(0.09, 8, 6), branco, 0, 1.5, 0.42);
+      m(new THREE.ConeGeometry(0.03, 0.32, 5), bico, 0, 1.48, 0.62, Math.PI / 2);
+      const asas = [-1, 1].map((s) => {
+        const p = new THREE.Group();
+        p.position.set(s * 0.14, 0.95, 0);
+        const a = new THREE.Mesh(B(0.75, 0.03, 0.42), branco);
+        a.position.x = s * 0.36;
+        p.add(a);
+        p.rotation.z = -s * 1.45;
+        g.add(p);
+        return p;
+      });
+      dyn.add(g);
+      return { g, asas, base: g.position.clone(), t: 0, voo: 0, fase: rng() * 6, r };
+    };
+    const garcas = [[-24, 0.05, 133, 1.2], [-34, 0.05, 130, 2.6], [-31, 0.05, 145, 0.3], [-20, 0.05, 146, 4], [-38, 0.05, 139, 5.2], [PX - 0.9, 5.6, PZ + 1, 0.8]].map((a) => garca(...a));
+    const SX = 31, SZ = 119, conc = toonK("concreto", "#9ea3ad"), cop = toonK("metal", "#d9d9de");
+    flat7(new THREE.PlaneGeometry(24, 18), toonK("concreto", "#7f848f"), SX, 0.045, SZ);
+    const degrau = (x0, dir, z, d) => {
+      for (let i = 0; i < 5; i++) {
+        const h = 0.4 * (i + 1);
+        add(new THREE.Mesh(B(0.9, h, d), conc), x0 + dir * i * 0.9, h / 2, z);
+        c.addCentered(x0 + dir * i * 0.9, 0, z, 0.9, h, d, "caixote");
+      }
+      add(new THREE.Mesh(B(0.1, 0.1, d), cop), x0 + dir * 3.2, 2.05, z, false);
+    };
+    degrau(SX + 7, 1, SZ, 14);
+    degrau(SX - 7, -1, SZ + 3, 8);
+    add(new THREE.Mesh(B(5, 0.6, 2.4), conc), SX, 0.3, SZ - 3);
+    c.addCentered(SX, 0, SZ - 3, 5, 0.6, 2.4, "caixote");
+    add(new THREE.Mesh(B(6, 0.08, 0.08), cop), SX, 0.7, SZ + 4, false);
+    for (const dx of [-2.8, 2.8]) add(new THREE.Mesh(B(0.08, 0.7, 0.08), cop), SX + dx, 0.35, SZ + 4, false);
+    map.push({ tipo: "terreno", x: SX, z: SZ, w: 24, d: 18, cor: "#7f848f", nome: "Pista de Skate" });
+    const WX = 32, WZ = 143;
+    add(new THREE.Mesh(B(9, 7, 2.6), toonK("concreto", "#b98f6a")), WX, 3.5, WZ);
+    c.addCentered(WX, 0, WZ, 9, 7, 2.6, "caixote");
+    for (let i = 0; i < 26; i++) add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), toonK("plastico", ["#ff5d8f", "#ffd23f", "#6fc3ff", "#8fc46a"][i % 4])), WX - 4 + rng() * 8, 0.6 + rng() * 5.8, WZ - 1.34, false);
+    map.push({ tipo: "casa", x: WX, z: WZ, w: 9, d: 2.6, cor: "#b98f6a", nome: "Parede de Escalada", topo: 7, plano: true });
+    [[-5, 115, 0], [5, 130, 0], [-5, 146, 0], [5, 152, 0], [20, 126, 1]].forEach(([x, z, r]) => {
+      add(new THREE.Mesh(r ? B(2.2, 0.12, 0.6) : B(0.6, 0.12, 2.2), wood), x, 0.5, z);
+      add(new THREE.Mesh(r ? B(1.9, 0.44, 0.4) : B(0.4, 0.44, 1.9), iron), x, 0.22, z, false);
+      c.addCentered(x, 0, z, r ? 2.2 : 0.6, 0.56, r ? 0.6 : 2.2, "movel");
+    });
+    const { x: OX, z: OZ } = OBSERVATORIO, OW = 20, OD = 18, OH = 6, F = OZ - OD / 2;
+    const velho = toonK("parede", "#b9ad97"), velhoE = toonK("concreto", "#6f695f");
+    flat7(new THREE.PlaneGeometry(OW - 0.4, OD - 0.4), toonK("piso", "#5b5262"), OX, 0.055, OZ);
+    const wall = (x, z, w, d, h = OH) => {
+      add(new THREE.Mesh(B(w, h, d), velho), x, h / 2, z);
+      add(new THREE.Mesh(B(w + 0.12, 0.5, d + 0.12), velhoE), x, 0.25, z, false);
+      c.addCentered(x, 0, z, w, h, d, "predio");
+    };
+    wall(OX, OZ + OD / 2, OW, 0.6);
+    wall(OX - OW / 2, OZ, 0.6, OD);
+    wall(OX + OW / 2, OZ, 0.6, OD);
+    wall(OX - 6.25, F, 7.5, 0.6);
+    wall(OX + 6.25, F, 7.5, 0.6);
+    add(new THREE.Mesh(B(5, 1.8, 0.6), velho), OX, OH - 0.9, F);
+    c.add(OX - 2.5, OH - 1.8, F - 0.3, OX + 2.5, OH, F + 0.3, "predio");
+    placa("OBSERVATÓRIO MUNICIPAL · 1954", "#4a4339", "#e6d9b8", 4.6, 0.6, OX, OH - 0.8, F - 0.32, Math.PI);
+    const laje = toonK("concreto", "#8b8579");
+    [[OX, OZ - 7.6, OW + 0.8, 3.6], [OX, OZ + 7.6, OW + 0.8, 3.6], [OX - 8.1, OZ, 4.6, 11.6], [OX + 8.1, OZ, 4.6, 11.6]].forEach(([x, z, w, d]) => {
+      add(new THREE.Mesh(B(w, 0.4, d), laje), x, OH + 0.2, z);
+      c.addCentered(x, OH, z, w, 0.4, d, "caixote");
+    });
+    const cobre = toonK("metal", "#5f9488", { params: { side: THREE.DoubleSide } });
+    add(new THREE.Mesh(new THREE.SphereGeometry(6.4, 30, 12, Math.PI * 1.5 + 0.2, Math.PI * 2 - 0.4, 0, Math.PI / 2), cobre), OX, OH + 0.3, OZ).rotation.y = Math.PI;
+    add(new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.22, 6, 40), velhoE), OX, OH + 0.45, OZ, false).rotation.x = Math.PI / 2;
+    c.addCentered(OX, OH, OZ, 11, 4, 11, "predio");
+    c.addCentered(OX, OH + 4, OZ, 6.6, 2.4, 6.6, "predio");
+    add(new THREE.Mesh(Cy(0.9, 1.3, 1.8, 14), velhoE), OX, 0.9, OZ + 1);
+    c.addCentered(OX, 0, OZ + 1, 2.2, 1.8, 2.2, "movel");
+    const tubo = add(new THREE.Mesh(Cy(0.55, 0.42, 5.4, 16), toonK("metal", "#d8c48a")), OX, 3.6, OZ);
+    tubo.rotation.x = -0.72;
+    const lente = add(new THREE.Mesh(Cy(0.6, 0.6, 0.35, 16), iron), OX, 5.55, OZ - 1.72);
+    lente.rotation.x = -0.72;
+    for (const s of [-1, 1]) for (const dz of [-5, 0, 5]) add(new THREE.Mesh(B(0.7, 1.6, 1.4), glass()), OX + s * OW / 2, 3.4, OZ + dz, false);
+    [[-13, 167, 3.4], [13, 167, 2], [-15, 174, 1.4], [15, 174, 4], [-9, 163, 0.9], [9, 163, 2.8]].forEach(([x, z, h]) => {
+      add(new THREE.Mesh(Cy(0.55, 0.62, h, 12), pedra), x, h / 2, z);
+      add(new THREE.Mesh(B(1.6, 0.35, 1.6), pedraE), x, 0.17, z, false);
+      if (h > 3) add(new THREE.Mesh(B(1.5, 0.3, 1.5), pedraE), x, h + 0.15, z, false);
+      c.addCentered(x, 0, z, 1.1, h, 1.1, "muro");
+    });
+    [[-6, 168, 3, 0.7], [6, 168, 3, 0.7], [-11, 179.5, 0.7, 3]].forEach(([x, z, w, d]) => {
+      add(new THREE.Mesh(B(w, 1.1, d), pedraE), x, 0.55, z);
+      c.addCentered(x, 0, z, w, 1.1, d, "muro");
+    });
+    map.push({ tipo: "casa", x: OX, z: OZ, w: OW, d: OD, cor: "#b9ad97", nome: "O Observatório", topo: OH + 0.4, plano: true });
+    const GX = OX - 8, GZ = OZ + 6.6;
+    add(new THREE.Mesh(B(2.6, 1.7, 1.6), toonK("metal", "#4f6a3a")), GX, 0.85, GZ);
+    add(new THREE.Mesh(Cy(0.16, 0.16, 2.2, 8), iron), GX - 0.8, 2.4, GZ, false);
+    c.addCentered(GX, 0, GZ, 2.6, 1.7, 1.6, "movel");
+    const ledGer = addDyn(new THREE.Mesh(B(0.5, 0.18, 0.05), glow("#ff3d6e", 1.6)), GX + 0.6, 1.2, GZ - 0.83);
+    const base = new THREE.Group();
+    base.visible = false;
+    dyn.add(base);
+    const inB = (geo, mat, x, y, z) => {
+      const m = put(base, new THREE.Mesh(geo, mat), x, y, z, true, true);
+      return m;
+    };
+    inB(B(4.2, 0.12, 1.4), wood, OX + 7, 0.95, OZ + 7.4);
+    for (const dx of [-1.9, 1.9]) inB(B(0.12, 0.9, 1.2), woodD, OX + 7 + dx, 0.45, OZ + 7.4);
+    const telas = [[-1.3, "#4ff7e6"], [0, "#b388ff"], [1.3, "#ffc977"]].map(([dx, cor]) => {
+      inB(B(1.15, 0.75, 0.08), iron, OX + 7 + dx, 1.55, OZ + 7.6);
+      return inB(B(1.02, 0.62, 0.02), glow(cor, 1), OX + 7 + dx, 1.55, OZ + 7.54);
+    });
+    inB(B(0.08, 2.2, 4.6), toonK("madeira", "#b98d5c"), OX + 9.6, 2, OZ - 1);
+    for (let i = 0; i < 9; i++) inB(B(0.03, 0.42, 0.34), toonK("tecido", ["#fff1d6", "#ffd23f", "#ff9ecb", "#9fd8ff"][i % 4]), OX + 9.54, 1.3 + i % 3 * 0.65, OZ - 2.7 + Math.floor(i / 3) * 1.6);
+    inB(B(1.3, 0.45, 3.2), toonK("tecido", "#6a4aa0"), OX - 8.6, 0.3, OZ - 1);
+    inB(B(0.35, 1, 3.2), toonK("tecido", "#5b3a8c"), OX - 9.3, 0.6, OZ - 1);
+    flatIn(base, new THREE.CircleGeometry(2.6, 30), toonK("tecido", "#7a4a8c"), OX - 5.6, 0.075, OZ - 1);
+    for (let i = 0; i < 22; i++) {
+      const k = i / 21, x = OX - 9.4 + k * 18.8;
+      inB(new THREE.SphereGeometry(0.08, 6, 5), glow(["#ffd58a", "#c9a2ff", "#7ee0c3"][i % 3], 1.7), x, 5 - Math.sin(k * Math.PI * 3 % Math.PI) * 0.6, OZ + 8.4).castShadow = false;
+    }
+    function flatIn(g, geo, mat, x, y, z) {
+      const m = put(g, new THREE.Mesh(geo, mat), x, y, z, false, true);
+      m.rotation.x = -Math.PI / 2;
+      return m;
+    }
+    const { x: BX, z: BZ } = BLOCO, BW = 14, BD = 18, BH = 4.6, BF = BZ + BD / 2;
+    const esc2 = toonK("parede", "#e8dcc8"), escA = toonK("metal", "#4a6a8a");
+    flat7(new THREE.PlaneGeometry(BW - 0.4, BD - 0.4), toonK("piso", "#7d8794"), BX, 0.05, BZ);
+    flat7(new THREE.PlaneGeometry(72, 7.6), toonK("concreto", "#a8a196"), 0, 0.028, -68.2);
+    const wB = (x, z, w, d) => {
+      add(new THREE.Mesh(B(w, BH, d), esc2), x, BH / 2, z);
+      c.addCentered(x, 0, z, w, BH, d, "predio");
+    };
+    wB(BX, BZ - BD / 2, BW, 0.4);
+    wB(BX - BW / 2, BZ, 0.4, BD);
+    wB(BX + BW / 2, BZ, 0.4, BD);
+    wB(BX - 4.75, BF, 4.5, 0.4);
+    wB(BX + 4.75, BF, 4.5, 0.4);
+    add(new THREE.Mesh(B(5, 1.4, 0.4), esc2), BX, BH - 0.7, BF);
+    c.add(BX - 2.5, BH - 1.4, BF - 0.2, BX + 2.5, BH, BF + 0.2, "predio");
+    add(new THREE.Mesh(B(BW + 0.6, 0.4, BD + 0.6), escA), BX, BH + 0.2, BZ);
+    c.addCentered(BX, BH, BZ, BW + 0.6, 0.4, BD + 0.6, "caixote");
+    placa("BLOCO DE CIÊNCIAS", "#2c4f7a", "#ffffff", 4.8, 0.7, BX, BH - 0.65, BF + 0.22);
+    for (const dx of [-4.75, 4.75]) add(new THREE.Mesh(B(2.6, 1.3, 0.46), glass()), BX + dx, 2.3, BF, false);
+    const banc = toonK("madeira", "#c9a26a");
+    [[BX - 3.4, BZ + 3], [BX + 3.4, BZ + 3], [BX - 3.4, BZ - 2]].forEach(([x, z]) => {
+      add(new THREE.Mesh(B(3.4, 0.12, 1.5), banc), x, 0.95, z);
+      add(new THREE.Mesh(B(3, 0.88, 1.1), escA), x, 0.45, z, false);
+      c.addCentered(x, 0, z, 3.4, 1.02, 1.5, "movel");
+    });
+    add(new THREE.Mesh(B(0.7, 2.4, 6), escA), BX - 6.3, 1.2, BZ - 5);
+    c.addCentered(BX - 6.3, 0, BZ - 5, 0.7, 2.4, 6, "movel");
+    add(new THREE.Mesh(B(3.2, 1, 1.3), woodD), BX + 3.6, 0.5, BZ - 6.6);
+    c.addCentered(BX + 3.6, 0, BZ - 6.6, 3.2, 1, 1.3, "movel");
+    add(new THREE.Mesh(B(5, 1.9, 0.08), toonK("plastico", "#234a3c")), BX, 2.3, BZ - 8.72, false);
+    map.push({ tipo: "casa", x: BX, z: BZ, w: BW, d: BD, cor: "#9fb4cc", nome: "Bloco de Ciências", topo: BH + 0.4, plano: true });
+    const robo = new THREE.Group();
+    robo.position.set(BX + 3.4, 1.02, BZ + 3);
+    dyn.add(robo);
+    const rp = (geo, mat, x, y, z) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      robo.add(m);
+      return m;
+    };
+    rp(B(0.6, 0.5, 0.45), toonK("metal", "#f2a03d"), 0, 0.42, 0);
+    const cab = rp(B(0.42, 0.32, 0.36), toonK("metal", "#e8e4f0"), 0, 0.86, 0);
+    for (const s of [-1, 1]) {
+      rp(Cy(0.14, 0.14, 0.12, 12), iron, s * 0.34, 0.14, 0).rotation.z = Math.PI / 2;
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), glow("#4ff7e6", 1.8));
+      o.position.set(s * 0.1, 0.02, 0.19);
+      cab.add(o);
+    }
+    const QX = 30, QZ = -77;
+    flat7(new THREE.PlaneGeometry(13, 19), toonK("piso", "#4f7fa0"), QX, 0.04, QZ);
+    const linha = new THREE.MeshBasicMaterial({ color: 16117986 });
+    [[QX, QZ, 12, 0.12], [QX, QZ - 9, 12, 0.12], [QX, QZ + 9, 12, 0.12], [QX - 6, QZ, 0.12, 18], [QX + 6, QZ, 0.12, 18]].forEach(([x, z, w, d]) => flat7(new THREE.PlaneGeometry(w, d), linha, x, 0.05, z));
+    for (const s of [-1, 1]) {
+      add(new THREE.Mesh(B(0.16, 3.4, 0.16), iron), QX, 1.7, QZ + s * 9.4);
+      add(new THREE.Mesh(B(1.8, 1.1, 0.08), toonK("plastico", "#f5f0e2")), QX, 3.3, QZ + s * 9.25);
+      c.addCentered(QX, 0, QZ + s * 9.4, 0.3, 3.4, 0.3, "poste");
+    }
+    map.push({ tipo: "terreno", x: QX, z: QZ, w: 13, d: 19, cor: "#4f7fa0", nome: "Quadra" });
+    const canopies = [toonK("folhagem", "#4f8a4a"), toonK("folhagem", "#3f7a52"), toonK("folhagem", "#6f9a4a"), toonK("folhagem", "#e38bd0")];
+    const livre = (x, z) => Math.abs(x) > 7.5 && Math.hypot((x - LAGO.x) / (LAGO.rx + 3), (z - LAGO.z) / (LAGO.rz + 3)) > 1 && Math.hypot(x - OX, z - OZ) > 21 && !(x > 16 && x < 46 && z > 107 && z < 131) && Math.hypot(x - WX, z - WZ) > 8 && Math.hypot(x - PX, z - PZ) > 8 && !(Math.abs(x) < 13 && z < 128);
+    const postas = [];
+    for (let k = 0; k < 900 && postas.length < 46; k++) {
+      const x = -48 + rng() * 96, z = 100 + rng() * 102;
+      if (!livre(x, z) || postas.some((p) => Math.hypot(p[0] - x, p[1] - z) < 5.5)) continue;
+      postas.push([x, z]);
+      gfxTree(c, map, rng, x, z, 0.9 + rng() * 0.6, null, canopies);
+    }
+    const lampMat = new THREE.MeshBasicMaterial({ color: 16773320, toneMapped: false });
+    lampMat.userData.live = true;
+    const off = new THREE.Color(2762808), on = new THREE.Color(16769704).multiplyScalar(1.5);
+    [[-4.4, 101], [4.4, 114], [-4.4, 131], [4.4, 139], [-4.4, 151], [4.4, 162], [-10, 172], [10, 172], [20, 119.5], [-9.6, 140.6]].forEach(([x, z], i) => {
+      add(new THREE.Mesh(Cy(0.08, 0.12, 4, 8), iron), x, 2, z);
+      addDyn(new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), lampMat), x, 4.15, z);
+      GFX_LAMPS.push({ x, y: 4.15, z, real: false });
+      c.addCentered(x, 0, z, 0.26, 4, 0.26, "poste");
+      void i;
+    });
+    const prev = game.stage.cb.postes;
+    game.stage.cb.postes = (k) => {
+      prev?.(k);
+      lampMat.color.copy(off).lerp(on, k);
+    };
+    const meus = [];
+    const reg = (o) => {
+      const it = { raio: 2.2, ativo: false, ...o, pos: new THREE.Vector3(...o.pos) };
+      its.push(it);
+      meus.push(it);
+      return it;
+    };
+    const brilho = (cor, x, y, z, r = 0.22) => {
+      const m = addDyn(new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), glow(cor, 1.4)), x, y, z);
+      m.visible = false;
+      return m;
+    };
+    const peca = (id, nome, x, y, z, cor, texto) => reg({ id, nome, pos: [x, y, z], raio: 2, mesh: brilho(cor, x, y + 0.4, z), item: true, texto });
+    reg({ id: "mesa_prof", nome: "Examinar a mesa do professor", pos: [BX + 3.6, 0, BZ - 5.4], raio: 2.4, mesh: brilho("#ffd58a", BX + 3.6, 1.5, BZ - 6.6, 0.16) });
+    peca("robo_1", "Pegar a roda do robô", 30, 0, -70, "#ffb347", "Roda dentada do Faísca guardada.");
+    peca("robo_2", "Pegar a placa do robô", 14, 0, -66.5, "#ffb347", "Placa de circuito guardada. Está um pouco mordida.");
+    peca("robo_3", "Pegar a antena do robô", BX - 3, BH + 0.4, BZ + 4, "#ffb347", "Antena recuperada. Como ela veio parar no telhado?");
+    peca("sensor_1", "Arrancar o sensor do Véu", CX - 1, 4.4, CZ, "#4ff7e6", "Sensor do coreto desligado.");
+    peca("sensor_2", "Arrancar o sensor do Véu", WX + 1.5, 7, WZ, "#4ff7e6", "Sensor da parede de escalada desligado.");
+    peca("sensor_3", "Arrancar o sensor do Véu", PX - 0.9, 5.6, PZ - 0.4, "#4ff7e6", "Sensor da Pedra da Garça desligado.");
+    reg({ id: "refletor_pier", nome: "Tocar no reflexo da luz na água", pos: [-22, 0.45, 138], raio: 2.4, mesh: brilho("#c9a2ff", -23, 1.2, 138, 0.3) });
+    peca("fusivel_1", "Pegar o fusível", -13, 0, 169, "#ffd23f", "Fusível encontrado.");
+    peca("fusivel_2", "Pegar o fusível", 15.6, 0, 178, "#ffd23f", "Fusível encontrado.");
+    peca("fusivel_3", "Pegar o fusível", OX + 7, OH + 0.4, OZ - 7.4, "#ffd23f", "Fusível do telhado encontrado.");
+    reg({ id: "gerador", nome: "Ligar o gerador", pos: [GX, 0, GZ - 1.4], raio: 2.6 });
+    reg({ id: "diario_pai", nome: "Abrir o compartimento do telescópio", pos: [OX, 0, OZ - 0.8], raio: 2.4, mesh: brilho("#c9a2ff", OX, 2.1, OZ - 0.1, 0.16) });
+    const bases = [
+      reg({ id: "base_casos", nome: "Painel de casos (missões)", pos: [OX + 8.6, 0, OZ - 1], raio: 2.2 }),
+      reg({ id: "base_treino", nome: "Computadores (evoluir poderes)", pos: [OX + 7, 0, OZ + 6.2], raio: 2.2 }),
+      reg({ id: "base_descanso", nome: "Descansar no sofá e salvar", pos: [OX - 7.6, 0, OZ - 1], raio: 2.2 })
+    ];
+    const verde = glow("#7ee0a3", 1.7), vermelho = glow("#ff3d6e", 1.6);
+    let ligada = null;
+    const update = (dt, t) => {
+      const fl = game.state.flags || {}, pl = game.player?.pos, ativa = !!fl.base_ativa;
+      if (ativa !== ligada) {
+        ligada = ativa;
+        base.visible = ativa;
+        ledGer.material = ativa ? verde : vermelho;
+      }
+      for (const b of bases) b.ativo = ativa;
+      for (const it of meus) if (it.mesh) {
+        it.mesh.visible = it.ativo;
+        if (it.ativo) it.mesh.rotation.y = t * 1.6;
+      }
+      if (!pl || pl.z < 60) {
+        if (pl && pl.z < -50) {
+          cab.rotation.y = Math.sin(t * 0.9) * 0.6;
+        }
+        return;
+      }
+      aguaM.opacity = 0.76 + Math.sin(t * 1.4) * 0.05;
+      if (ativa) telas.forEach((m, i) => {
+        m.scale.y = 0.96 + Math.sin(t * 3 + i * 2) * 0.03;
+      });
+      for (const g of garcas) {
+        if (g.voo <= 0 && Math.hypot(pl.x - g.base.x, pl.z - g.base.z) < 5.5 && Math.abs(pl.y - g.base.y) < 4 && !game.abilities.invisible) {
+          g.voo = 9;
+          g.t = 0;
+        }
+        if (g.voo > 0) {
+          g.voo -= dt;
+          g.t += dt;
+          const k = Math.min(1, g.t / 1.6) * Math.min(1, Math.max(0, g.voo) / 1.6), a = g.t * 0.75 + g.fase;
+          g.g.position.set(g.base.x + (Math.cos(a) - Math.cos(g.fase)) * 9 * k, g.base.y + 8 * k, g.base.z + (Math.sin(a) - Math.sin(g.fase)) * 9 * k);
+          g.g.rotation.y = -a;
+          g.asas.forEach((w, i) => {
+            w.rotation.z = (i ? 1 : -1) * Math.sin(g.t * 9) * 0.7;
+          });
+          if (g.voo <= 0) {
+            g.g.position.copy(g.base);
+            g.g.rotation.y = g.r;
+            g.asas.forEach((w, i) => {
+              w.rotation.z = (i ? -1 : 1) * 1.45;
+            });
+          }
+        } else g.g.rotation.y = g.r + Math.sin(t * 0.5 + g.fase) * 0.25;
+      }
+    };
+    return { root, dyn, update, center: new THREE.Vector3(PARQUE.x, 0, PARQUE.z) };
+  }
+
+  // js/main.js
   var $3 = (s) => document.getElementById(s);
   var SETTINGS_KEY = "entre-sombras-config";
   var Game = class {
@@ -20990,6 +22781,7 @@ gl_FragColor = vec4(col * a, a);
       this.props = new MissionProps(this);
       this.arena = buildArena(this);
       this.centro = buildCentro(this);
+      this.parque = buildParque(this);
       this.world.interactables.forEach((i) => {
         i.padrao = i.ativo;
       });
@@ -21004,6 +22796,7 @@ gl_FragColor = vec4(col * a, a);
       this.powers = new Powers(this);
       this.evolution = new Evolution(this);
       this.sombras = new Sombras(this);
+      this.luz = new Luz(this);
       this.npcs = new NPCs(this);
       this.missions = new Missions(this);
       this.dialogue = new Dialogue(this);
@@ -21025,6 +22818,12 @@ gl_FragColor = vec4(col * a, a);
           if (r.desmaiados === 0) apply(this, [{ tipo: "flag", id: "praca_perfeita", valor: true }]);
         }
         if (o.id === "galpao") this.setSensors(false);
+        if (o.id === "alunos" && m.id === "r1") {
+          const r = this.npcs.releaseCivilians();
+          this.state.estatisticas.civisSalvos += r.salvos;
+          if (r.salvos) addXP(this, r.salvos * XP_VALUES.civil, "Civis resgatados");
+          this.ui.toast(r.desmaiados === 0 ? "Todos os alunos estão a salvo!" : `${r.salvos} alunos a salvo, ${r.desmaiados} desmaiaram com o susto.`, r.desmaiados ? "info" : "bom");
+        }
         if (o.id === "refens" && m.id === "q2") {
           const r = this.npcs.releaseCivilians();
           this.state.estatisticas.civisSalvos += r.salvos;
@@ -21141,14 +22940,54 @@ gl_FragColor = vec4(col * a, a);
       }, 1600);
       setTimeout(() => this.ui.hint("WASD para andar, Shift para correr, Espaço para pular. Clique na tela para girar a câmera com o mouse."), 900);
     }
-    // Atualização 8: começar direto no Capítulo 3. O Capítulo 1 conta como concluído (o Capítulo 2 ainda não existe),
+    // Atualização 9: começar direto no Capítulo 2. O Capítulo 1 conta como concluído, com os poderes da história e nível 6.
+    newGameChapter2() {
+      const st = this.state = newState();
+      this.resetWorld();
+      this.skipMissions(["p1", "p2", "p3", "p4", "m1", "p5"]);
+      Object.assign(st.flags, { capitulo1: true, operacao_noturna: true, galpao_aberto: true, inicio_cap2: true });
+      const p = st.player, lv = 6;
+      p.nivel = lv;
+      p.xp = XP_TABLE[lv];
+      p.pontos = lv - 1 + 1 + 4;
+      p.energiaMax = p.energia = 100 + (lv - 1) * 6;
+      p.vidaMax = p.vida = 100 + (lv - 1) * 8;
+      p.moedas = 90;
+      st.inventario = { caderno: 1, barra_turbo: 2, curativo: 2, cartao_veu: 1, pendrive: 1 };
+      st.afinidade.caio = 70;
+      st.afinidade.helena = 60;
+      this.progress.sync();
+      this.progress.restore();
+      this.evolution.init();
+      this.player.pos.set(0, 0, -48);
+      this.player.rot = Math.PI;
+      this.camRig.yaw = 0;
+      this.camRig.pitch = 0.3;
+      this.stage.setTime("dia", true);
+      this.startPlaying();
+      this.missions.boot(false);
+      this.missions.known = new Set(this.missions.available().map((m) => m.id));
+      setTimeout(() => {
+        if (this.playing && !this.missions.s.r1) this.missions.start("r1");
+      }, 1400);
+      setTimeout(() => this.ui.hint("Você começou no Capítulo 2: tem pontos de habilidade guardados (U). Os poderes de luz vão para a barra 2 (Y)."), 6e3);
+    }
+    // marca missões como concluídas e libera os poderes que elas dão
+    skipMissions(ids) {
+      const st = this.state;
+      for (const id of ids) st.missoes[id] = { estado: "concluida", obj: this.missions.get(id).objetivos.length, prog: this.missions.freshProg() };
+      for (const a of ABILITIES) if (a.desbloqueio !== "arvore" && !st.desbloqueados.includes(a.id) && this.missions.status(a.desbloqueio) === "concluida") st.desbloqueados.push(a.id);
+    }
+    // Atualização 8: começar direto no Capítulo 3. Os Capítulos 1 e 2 contam como concluídos (Atualização 9),
     // com os poderes da história, nível 8 e pontos guardados para gastar na árvore.
     newGameChapter3() {
       const st = this.state = newState();
       this.resetWorld();
-      for (const id of ["p1", "p2", "p3", "p4", "m1", "p5"]) st.missoes[id] = { estado: "concluida", obj: this.missions.get(id).objetivos.length, prog: this.missions.freshProg() };
-      Object.assign(st.flags, { capitulo1: true, operacao_noturna: true, galpao_aberto: true, inicio_cap3: true });
-      for (const a of ABILITIES) if (a.desbloqueio !== "arvore" && !st.desbloqueados.includes(a.id) && this.missions.status(a.desbloqueio) === "concluida") st.desbloqueados.push(a.id);
+      this.skipMissions(["p1", "p2", "p3", "p4", "m1", "p5", "r1", "r2", "r3", "r4"]);
+      Object.assign(st.flags, { capitulo1: true, operacao_noturna: true, galpao_aberto: true, inicio_cap3: true, capitulo2: true, escola_aberta: true, base_ativa: true });
+      LIGHT_POWERS.forEach((id, i) => {
+        st.loadoutAlt[i] = id;
+      });
       const p = st.player, lv = 8;
       p.nivel = lv;
       p.xp = XP_TABLE[lv];
@@ -21156,7 +22995,7 @@ gl_FragColor = vec4(col * a, a);
       p.energiaMax = p.energia = 100 + (lv - 1) * 6;
       p.vidaMax = p.vida = 100 + (lv - 1) * 8;
       p.moedas = 120;
-      st.inventario = { caderno: 1, barra_turbo: 2, curativo: 2, cartao_veu: 1, pendrive: 1 };
+      st.inventario = { caderno: 1, barra_turbo: 2, curativo: 2, cartao_veu: 1, pendrive: 1, diario_pai: 1, chave_pendrive: 1 };
       st.afinidade.caio = 70;
       st.afinidade.helena = 60;
       st.tempo = "entardecer";
@@ -21303,7 +23142,7 @@ gl_FragColor = vec4(col * a, a);
     }
     useInteractable(it) {
       const s = this.state;
-      if (it.id === "casa") {
+      if (it.id === "casa" || it.id === "base_descanso") {
         s.player.vida = s.player.vidaMax;
         s.player.energia = s.player.energiaMax;
         this.abilities.cancelAll();
@@ -21312,8 +23151,22 @@ gl_FragColor = vec4(col * a, a);
         this.ui.toast("Você descansou um pouco. Vida e energia restauradas, jogo salvo.", "bom");
         return;
       }
+      if (it.id === "placa_escola" && s.flags.escola_aberta) {
+        this.ui.banner("Escola Horizonte", '"Aulas normais. Clube de Robótica: Bloco de Ciências, à esquerda. Traga biscoito."');
+        return;
+      }
       if (it.id === "placa_escola") {
         this.ui.banner("Escola Horizonte", '"Volta às aulas na segunda-feira." O dia a dia escolar chega no Capítulo 2.');
+        return;
+      }
+      if (it.id === "base_casos") {
+        this.audio.play("ui");
+        this.ui.openMenu("missoes");
+        return;
+      }
+      if (it.id === "base_treino") {
+        this.audio.play("ui");
+        this.ui.openMenu("progressao");
         return;
       }
       if (it.eco) {
@@ -21415,6 +23268,10 @@ gl_FragColor = vec4(col * a, a);
         this.doorOpen = !!f.galpao_aberto;
         this.world.setDoorOpen(this.doorOpen);
       }
+      if (!!f.escola_aberta !== !!this.gateOpen) {
+        this.gateOpen = !!f.escola_aberta;
+        this.world.setGateOpen(this.gateOpen);
+      }
       this.beaconT = (this.beaconT || 0) - dt;
       if (this.beaconT <= 0 && this.playing) {
         this.beaconT = 0.5;
@@ -21422,6 +23279,7 @@ gl_FragColor = vec4(col * a, a);
       }
       this.props.update(sim ? dt : 0, this.time);
       this.centro?.update(sim ? dt : 0, this.time);
+      this.parque?.update(sim ? dt : 0, this.time);
       this.world.update(this.time);
       this.particles.update(sdt);
       this.fx.update(sdt);
@@ -21577,6 +23435,20 @@ gl_FragColor = vec4(col * a, a);
         this.newGame();
       });
       click("btn-continue", () => this.loadGame());
+      click("btn-cap2", () => {
+        if (Save.exists() && !this.confirmCap2) {
+          this.confirmCap2 = true;
+          $3("btn-cap2").textContent = "Substituir o save atual? Clique de novo";
+          setTimeout(() => {
+            this.confirmCap2 = false;
+            $3("btn-cap2").textContent = "Começar no Capítulo 2";
+          }, 3e3);
+          return;
+        }
+        this.confirmCap2 = false;
+        $3("btn-cap2").textContent = "Começar no Capítulo 2";
+        this.newGameChapter2();
+      });
       click("btn-cap3", () => {
         if (Save.exists() && !this.confirmCap3) {
           this.confirmCap3 = true;

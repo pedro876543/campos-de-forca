@@ -7,6 +7,7 @@ import { addXP } from './effects.js';
 import { CombatAI, Telegraphs, Traps } from './ai.js';
 import { BossBrain } from './boss.js';
 import { DIFFICULTY } from '../data/combat.js';
+import { clampRegiao } from '../world/limites.js';
 
 const diffOf = (g) => DIFFICULTY[g.settings?.dificuldade] || DIFFICULTY.normal;
 const SIGHT_BLOCK = b => b.tag === 'predio' || b.tag === 'caixote' || b.tag === 'movel' || b.tag === 'muro' || b.tag === 'porta';
@@ -213,8 +214,7 @@ export class Enemy {
     g.abilities.pushFromBarriers(this.pos, this.type.raio + 0.2);
     g.abilities.pushFromDomes(this.pos, this.type.raio + 0.3);
     g.powers?.pushOut(this.pos, this.type.raio + 0.3); // Escudo Expansivo
-    const cx = this.pos.x > 91; // Atualização 8: o Centro fica a leste da vila (x até 198)
-    this.pos.x = Math.max(-90, Math.min(cx ? 198 : 90, this.pos.x)); this.pos.z = Math.max(cx ? -40 : -90, Math.min(cx ? 40 : 90, this.pos.z));
+    clampRegiao(this.pos); // Atualização 9: vila, Centro ou parque
   }
 
   enterCombat() {
@@ -251,7 +251,7 @@ export class Enemy {
     if (this.cineHeld && src !== 'finalizacao') return;
     src = src || g.abilities.lastUsed;
     // Atualização 4: esquiva da IA (golpes em área não dá para esquivar)
-    if (this.ai?.evadeT > 0 && !['campo', 'explosao', 'finalizacao', 'grupo', 'prisao_energetica', 'contra_onda', 'investida_aerea', 'onda_escuridao', 'correntes_sombra', 'clone_sombra'].includes(src)) { g.combat?.num(this.center().setY(this.headY + 0.2), 'Esquivou', 'esquiva'); return; }
+    if (this.ai?.evadeT > 0 && !['campo', 'explosao', 'finalizacao', 'grupo', 'prisao_energetica', 'contra_onda', 'investida_aerea', 'onda_escuridao', 'correntes_sombra', 'clone_sombra', 'clarao', 'vagalumes'].includes(src)) { g.combat?.num(this.center().setY(this.headY + 0.2), 'Esquivou', 'esquiva'); return; }
     // Combos especiais (árvore de Ataque): poderes diferentes no mesmo alvo em até 3 s
     const cl = g.progress?.talent('combos') || 0;
     if (cl && src) {

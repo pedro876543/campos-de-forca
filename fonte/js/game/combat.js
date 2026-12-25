@@ -1,6 +1,7 @@
 // Atualização 4: combate avançado do lado da Violeta.
 // Esquivas, estabilidade do escudo (bloqueio perfeito, consecutivos, sobrecarga e ruptura), contra-ataque,
 // combos entre poderes, barra de Sincronia, finalizações cinematográficas, câmera lenta, números de dano e HUD de chefe.
+import { clampRegiao } from '../world/limites.js';
 import { THREE, clamp, rand, damp } from '../core/util.js';
 import { energyMaterial, tint } from '../core/fx.js';
 import { DODGE, SHIELD, SYNC, COMBO_BY_ID, FINISHERS } from '../data/combat.js';
@@ -396,7 +397,7 @@ export class Combat {
     g.colliders.pushOut(p, 0.38, 1.7, 0.5);
     const gy = g.colliders.groundAt(p.x, p.z, p.y + 1, 0.38, 0.5);
     if (p.y < gy) p.y = gy;
-    p.x = clamp(p.x, -90, 90); p.z = clamp(p.z, -90, 90);
+    clampRegiao(p); // Atualização 9: no Centro e no parque, não puxa mais a Violeta de volta para a vila
   }
 
   // ======================= Investida aérea =======================

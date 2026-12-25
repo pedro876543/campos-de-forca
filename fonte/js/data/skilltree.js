@@ -524,6 +524,47 @@ export const SKILL_TREE = [
       { custo: 2, nivelReq: 13, poderes: { onda_escuridao: 3 }, efeito: 'Raio 10 m, dano 44, cegueira 3,5 s, recarga 7 s.' },
     ],
   },
+  // ===================== ATUALIZAÇÃO 9: PODERES DE LUZ (Capítulo 2) =====================
+  {
+    id: 'luz_clarao', cat: 'ataque', tier: 4, nome: 'Clarão Prismático aprimorado', icone: 'lz_clarao', poder: 'clarao',
+    descricao: 'O leque de luz fica mais largo, vai mais longe e ofusca por mais tempo.',
+    niveis: [
+      { custo: 2, nivelReq: 7, poderes: { clarao: 2 }, efeito: 'Alcance 11→13 m, dano 18, atordoa 1,8 s, recarga 6 s.' },
+      { custo: 2, nivelReq: 11, poderes: { clarao: 3 }, efeito: 'Alcance 15 m, dano 26, atordoa 2,2 s, recarga 5 s.' },
+    ],
+  },
+  {
+    id: 'luz_fio', cat: 'mobilidade', tier: 4, nome: 'Fio de Luz aprimorado', icone: 'lz_fio', poder: 'fio_luz',
+    descricao: 'O fio alcança mais longe, puxa mais rápido e recarrega antes.',
+    niveis: [
+      { custo: 2, nivelReq: 7, poderes: { fio_luz: 2 }, efeito: 'Alcance 18→23 m, custo 9, recarga 2 s.' },
+      { custo: 2, nivelReq: 11, poderes: { fio_luz: 3 }, efeito: 'Alcance 28 m, custo 8, recarga 1,4 s.' },
+    ],
+  },
+  {
+    id: 'luz_aurora', cat: 'defesa', tier: 4, nome: 'Aurora Restauradora aprimorada', icone: 'lz_aurora', poder: 'aurora',
+    descricao: 'A área de cura cresce, dura mais e cura mais por segundo.',
+    niveis: [
+      { custo: 2, nivelReq: 7, poderes: { aurora: 2 }, efeito: 'Raio 5 m, cura 9 por segundo durante 6 s.' },
+      { custo: 2, nivelReq: 11, poderes: { aurora: 3 }, efeito: 'Raio 6 m, cura 12 por segundo durante 7 s, recarga 14 s.' },
+    ],
+  },
+  {
+    id: 'luz_bolha', cat: 'defesa', tier: 4, nome: 'Bolha Lenta aprimorada', icone: 'lz_bolha', poder: 'bolha_lenta',
+    descricao: 'A bolha fica maior, dura mais e deixa tudo ainda mais lento.',
+    niveis: [
+      { custo: 2, nivelReq: 7, poderes: { bolha_lenta: 2 }, efeito: 'Raio 5,5 m, inimigos a 32% da velocidade por 5 s.' },
+      { custo: 2, nivelReq: 11, poderes: { bolha_lenta: 3 }, efeito: 'Raio 6,5 m, inimigos a 25% da velocidade por 6 s, recarga 10 s.' },
+    ],
+  },
+  {
+    id: 'luz_vagalumes', cat: 'ataque', tier: 4, nome: 'Vaga-lumes aprimorados', icone: 'lz_vagalumes', poder: 'vagalumes',
+    descricao: 'Mais luzes em volta, com mais alcance e mais dano.',
+    niveis: [
+      { custo: 2, nivelReq: 7, poderes: { vagalumes: 2 }, efeito: '4 luzes, dano 7, alcance 15 m, por 11 s.' },
+      { custo: 2, nivelReq: 11, poderes: { vagalumes: 3 }, efeito: '5 luzes, dano 9, alcance 17 m, por 13 s.' },
+    ],
+  },
 ];
 
 export const NODE_BY_ID = Object.fromEntries(SKILL_TREE.map(n => [n.id, n]));

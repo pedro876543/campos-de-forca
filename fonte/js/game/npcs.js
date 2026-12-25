@@ -3,6 +3,7 @@ import { buildCharacter, animateCharacter } from '../world/models.js';
 import { labelSprite } from '../core/fx.js';
 import { CHARACTERS, EXTRAS } from '../data/characters.js';
 import { CIVIL_GROUPS } from '../data/missions.js';
+import { check } from './effects.js';
 
 class StoryNPC {
   constructor(game, id) {
@@ -14,9 +15,17 @@ class StoryNPC {
     game.scene.add(this.rig.root);
     this.marker = labelSprite('!', '#ffd23f', 0.85); this.marker.visible = false; game.scene.add(this.marker);
     this.chat = labelSprite('…', '#ffffff', 0.7); this.chat.visible = false; game.scene.add(this.chat);
-    game.colliders.addCentered(this.pos.x, 0, this.pos.z, 0.7, 1.7, 0.7, 'npc');
+    this.box = game.colliders.addCentered(this.pos.x, 0, this.pos.z, 0.7, 1.7, 0.7, 'npc');
+  }
+  // Atualização 9: "postos" muda o personagem de lugar conforme a história (o primeiro cujo "se" valer; sem nenhum, volta ao lugar de sempre)
+  checkPosto() {
+    const d = this.def, po = d.postos.find(p => check(this.game, p.se)) || d;
+    if (this.posto === po) return;
+    this.posto = po; this.pos.set(po.pos[0], 0, po.pos[1]); this.baseRot = this.rot = po.rot ?? 0;
+    Object.assign(this.box.min, { x: this.pos.x - 0.35, z: this.pos.z - 0.35 }); Object.assign(this.box.max, { x: this.pos.x + 0.35, z: this.pos.z + 0.35 });
   }
   update(dt, t) {
+    if (this.def.postos) this.checkPosto();
     const pl = this.game.player;
     const d = this.pos.distanceTo(pl.pos);
     let targetRot = this.baseRot;

@@ -1119,6 +1119,7 @@ Object.assign(Graphics.prototype, {
     this.batchRoot(w.root, true);
     this.batchRoot(g.arena.root, false);
     if (g.centro) this.batchRoot(g.centro.root, false); // Atualização 8: Centro (Capítulo 3)
+    if (g.parque) this.batchRoot(g.parque.root, false); // Atualização 9: parque e Bloco de Ciências (Capítulo 2)
     this.buildTrees();
     this.buildDecor();
     this.buildCones();
@@ -1351,7 +1352,7 @@ Object.assign(Graphics.prototype, {
     if (!this.tuftGeo) this.tuftGeo = gfxTuftGeo(), this.flowerGeo = gfxFlowerGeo();
     const map = this.game.world.map, col = this.game.colliders;
     const blocked = (x, z) => {
-      if (Math.abs(x) > 90.5 || Math.abs(z) > 90.5) return true;
+      if (z > 96 ? Math.abs(x) > 50.5 || z > 204.5 : Math.abs(x) > 90.5 || Math.abs(z) > 90.5) return true; // Atualização 9: o parque também tem grama
       for (const e of map) {
         if (e.tipo === "arvore") continue;
         const m = e.tipo === "rua" ? 1.6 : 0.5;
@@ -1363,7 +1364,10 @@ Object.assign(Graphics.prototype, {
     };
     const CELL = 16, rng = seeded(97), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
     const flowerCols = ["#ffd23f", "#ff7ab8", "#ffffff", "#c9a2ff", "#ff9a3c"].map((h) => new THREE.Color(h));
-    for (let cx = -96; cx < 96; cx += CELL) for (let cz = -96; cz < 96; cz += CELL) {
+    const cells = [];
+    for (let cx = -96; cx < 96; cx += CELL) for (let cz = -96; cz < 96; cz += CELL) cells.push([cx, cz]);
+    if (this.game.parque) for (let cx = -64; cx < 64; cx += CELL) for (let cz = 96; cz < 208; cz += CELL) cells.push([cx, cz]);
+    for (const [cx, cz] of cells) {
       const pts = [], fls = [];
       const n = Math.round(CELL * CELL * density * 0.55);
       for (let i = 0; i < n; i++) {
