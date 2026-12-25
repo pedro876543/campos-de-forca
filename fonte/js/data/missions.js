@@ -7,7 +7,7 @@
 //   falar {npc, dialogo} · encontrar {npc, raio} · chegar {area:{x,z,r,yMin?}, rotulo?} · visitar {pontos:[{nome,x,z,r,yMin?}]}
 //   interagir/investigar {alvo} · coletar {alvos:[ids]} · derrotar {grupo} · resgatar {grupo, total}
 //   contar {evento, valor?, total} · manter {condicao:'invisivel', segundos} · semDetectar {area, checkpoint}
-//   escapar {centro:{x,z}, raio, segundos, checkpoint} · canalizar {alvo, segundos, raio} · coletarEcos {total}
+//   escapar {centro:{x,z}, raio, segundos, checkpoint} · canalizar {alvo, segundos, raio} · coletarEcos {total} · curar {npc} (Aurora perto dele)
 // Opcionais em qualquer objetivo: limite (s), checkpoint [x,z], falhaEvento (nome de evento que reinicia o objetivo), aoFalhar
 // Recompensas: xp, moedas, pontos, itens, desbloqueiaPoderes, melhorias [[poder, nível]], efeitos
 export const CATEGORIES = {
@@ -19,6 +19,9 @@ export const CATEGORIES = {
 };
 
 const TERRENO = { x: 66, z: 80 };
+// Atualização 9: pontos altos do Parque das Garças (exploração e desafio)
+const ALTOS_PARQUE = [{ nome: 'Telhado do coreto', x: 0, z: 122, r: 4.5, yMin: 4.2 }, { nome: 'Parede de escalada', x: 32, z: 143, r: 5.5, yMin: 6.8 },
+  { nome: 'Pedra da Garça', x: -40.9, z: 155.4, r: 3.5, yMin: 5.4 }, { nome: 'Telhado do Observatório', x: 0, z: 182, r: 14, yMin: 6.2 }];
 
 export const MISSIONS = [
   // ===================== PRINCIPAIS =====================
@@ -357,12 +360,156 @@ export const MISSIONS = [
     recompensas: { xp: 160, efeitos: [{ tipo: 'energiaMax', valor: 5 }] },
   },
 
+  // ===================== ATUALIZAÇÃO 9: CAPÍTULO 2 · LUZ EMPRESTADA =====================
+  // Escola Horizonte (pátio e Bloco de Ciências), Parque das Garças e o Observatório (world/parque.js).
+  // Os poderes de luz despertam no meio das missões (efeito "despertar"). "aoRestaurar" recria inimigos ao carregar um save.
+  {
+    id: 'r1', titulo: 'Volta às Aulas', tipo: 'principal', regiao: 'escola', capitulo: 2, inicio: 'local',
+    requer: { missao: 'p5', estado: 'concluida' },
+    resumo: 'As aulas voltaram. No mapa do galpão havia um alfinete na Escola Horizonte, e um professor novo anda fazendo perguntas demais.',
+    local: { x: 3, z: -57, nome: 'Portão da Escola Horizonte' },
+    objetivos: [
+      { id: 'patio', tipo: 'chegar', area: { x: 0, z: -68.5, r: 4.5 }, rotulo: 'Pátio da escola', texto: 'Entre no pátio da Escola Horizonte',
+        dica: 'A escola fica no fim da avenida, ao norte. O portão agora está aberto.',
+        aoIniciar: [{ tipo: 'flag', id: 'escola_aberta', valor: true }, { tipo: 'banner', titulo: 'Capítulo 2', texto: 'Luz Emprestada' }, { tipo: 'tempo', valor: 'dia' }, { tipo: 'dialogo', id: 'r1_inicio' }] },
+      { id: 'nina', tipo: 'falar', npc: 'nina', dialogo: 'r1_nina', texto: 'Fale com a Nina no Bloco de Ciências' },
+      { id: 'prof', tipo: 'falar', npc: 'otavio', dialogo: 'r1_prof', texto: 'Converse com o professor novo no pátio' },
+      { id: 'ofuscar', tipo: 'contar', evento: 'ofuscado', total: 2, grupo: 'r1_drones', texto: 'Ofusque as sentinelas com o Clarão Prismático',
+        dica: 'Aperte Y para a barra 2, vire a câmera para as sentinelas e use o Clarão Prismático de perto. Elas entram em pane.',
+        aoIniciar: [{ tipo: 'civis', grupo: 'r1_alunos' }, { tipo: 'spawn', grupo: 'r1_drones' }, { tipo: 'despertar', poder: 'clarao' }, { tipo: 'dialogo', id: 'r1_desperta' }] },
+      { id: 'alunos', tipo: 'derrotar', grupo: 'r1_drones', checkpoint: [0, -66], texto: 'Derrube as sentinelas e proteja os alunos',
+        aoRestaurar: [{ tipo: 'civis', grupo: 'r1_alunos' }, { tipo: 'spawn', grupo: 'r1_drones' }] },
+      { id: 'mesa', tipo: 'investigar', alvo: 'mesa_prof', texto: 'Investigue a mesa do professor no Bloco de Ciências',
+        aoIniciar: [{ tipo: 'interagivel', id: 'mesa_prof', ativo: true }],
+        aoConcluir: [{ tipo: 'interagivel', id: 'mesa_prof', ativo: false }, { tipo: 'dialogo', id: 'r1_mesa' }] },
+      { id: 'fim', tipo: 'falar', npc: 'nina', dialogo: 'r1_fim', texto: 'Fale com a Nina antes de sair' },
+    ],
+    recompensas: { xp: 260, pontos: 1, moedas: 30 },
+  },
+  {
+    id: 'r2', titulo: 'Testes de Campo', tipo: 'principal', regiao: 'parque', capitulo: 2, inicio: 'local',
+    requer: { missao: 'r1', estado: 'concluida' },
+    resumo: 'O Caio prometeu testes de campo no Parque das Garças. A foto do pai da Violeta foi tirada lá, no velho observatório.',
+    local: { x: 3, z: 82, nome: 'Fim da Avenida Jacarandá, ao sul' },
+    objetivos: [
+      { id: 'ir', tipo: 'chegar', area: { x: 0, z: 107, r: 6 }, rotulo: 'Entrada do Parque das Garças', texto: 'Siga a avenida para o sul até o Parque das Garças',
+        dica: 'O parque fica depois da linha do trem, no fim da avenida. Aperte M para ver o mapa do parque.',
+        aoIniciar: [{ tipo: 'tempo', valor: 'dia' }, { tipo: 'flag', id: 'caio_parque', valor: true }, { tipo: 'dialogo', id: 'r2_inicio' }],
+        aoConcluir: [{ tipo: 'regiao', id: 'parque' }] },
+      { id: 'caio', tipo: 'falar', npc: 'caio', dialogo: 'r2_caio', texto: 'Fale com o Caio perto do coreto' },
+      { id: 'reflexo', tipo: 'investigar', alvo: 'refletor_pier', texto: 'Veja o que está acontecendo com a luz no píer',
+        aoIniciar: [{ tipo: 'interagivel', id: 'refletor_pier', ativo: true }],
+        aoConcluir: [{ tipo: 'interagivel', id: 'refletor_pier', ativo: false }, { tipo: 'despertar', poder: 'fio_luz' }, { tipo: 'dialogo', id: 'r2_fio' }] },
+      { id: 'fio', tipo: 'contar', evento: 'fio', total: 3, texto: 'Use o Fio de Luz 3 vezes',
+        dica: 'Barra 2 (Y): mire a câmera no alto de um muro, pedra ou telhado, até uns 18 metros, e use o Fio de Luz.' },
+      { id: 'sensores', tipo: 'coletar', alvos: ['sensor_1', 'sensor_2', 'sensor_3'], texto: 'Arranque os 3 sensores do Véu',
+        dica: 'Estão no alto: no telhado do coreto, na parede de escalada e na Pedra da Garça. O Fio de Luz leva você até lá.',
+        aoIniciar: [1, 2, 3].map(i => ({ tipo: 'interagivel', id: 'sensor_' + i, ativo: true })) },
+      { id: 'patrulha', tipo: 'derrotar', grupo: 'r2_patrulha', checkpoint: [0, 132], texto: 'Derrote a patrulha do Véu',
+        aoIniciar: [{ tipo: 'spawn', grupo: 'r2_patrulha' }, { tipo: 'dialogo', id: 'r2_sensores' }] },
+      { id: 'fim', tipo: 'falar', npc: 'caio', dialogo: 'r2_fim', texto: 'Volte até o Caio' },
+    ],
+    recompensas: { xp: 280, pontos: 1, moedas: 30, itens: [['barra_turbo', 2]] },
+  },
+  {
+    id: 'r3', titulo: 'Sob a Cúpula', tipo: 'principal', regiao: 'base', capitulo: 2, inicio: 'local',
+    requer: { missao: 'r2', estado: 'concluida' },
+    resumo: 'O Observatório das Garças está fechado há anos. Alguém no Véu tinha ordem de não deixar ninguém entrar. Bom motivo para entrar.',
+    local: { x: 0, z: 157, nome: 'Trilha do Observatório' },
+    objetivos: [
+      { id: 'ir', tipo: 'chegar', area: { x: 0, z: 169, r: 5 }, rotulo: 'O Observatório', texto: 'Vá até o Observatório, no fundo do parque',
+        aoIniciar: [{ tipo: 'tempo', valor: 'entardecer' }, { tipo: 'flag', id: 'caio_base', valor: true }, { tipo: 'dialogo', id: 'r3_inicio' }] },
+      { id: 'fusiveis', tipo: 'coletar', alvos: ['fusivel_1', 'fusivel_2', 'fusivel_3'], texto: 'Encontre os 3 fusíveis do gerador',
+        dica: 'Dois estão no jardim de colunas e um no telhado do Observatório. Use o Fio de Luz na beirada do telhado.',
+        aoIniciar: [1, 2, 3].map(i => ({ tipo: 'interagivel', id: 'fusivel_' + i, ativo: true })),
+        aoConcluir: [{ tipo: 'dialogo', id: 'r3_gerador' }] },
+      { id: 'gerador', tipo: 'canalizar', alvo: 'gerador', segundos: 12, raio: 4.5, texto: 'Ligue o gerador e fique perto até ele pegar',
+        aviso: 'O gerador está pegando... fique perto.', avisoPausa: 'O gerador engasgou: volte para perto e aperte E.',
+        dica: 'O barulho atrai o Véu. Use a parede ao lado do gerador como cobertura.',
+        aoIniciar: [{ tipo: 'interagivel', id: 'gerador', ativo: true }, { tipo: 'spawn', grupo: 'r3_ataque' }],
+        aoConcluir: [{ tipo: 'interagivel', id: 'gerador', ativo: false }, { tipo: 'flag', id: 'base_ativa', valor: true }] },
+      { id: 'limpar', tipo: 'derrotar', grupo: 'r3_ataque', checkpoint: [0, 170], texto: 'Expulse os invasores do Observatório',
+        aoRestaurar: [{ tipo: 'spawn', grupo: 'r3_ataque' }] },
+      { id: 'curar', tipo: 'curar', npc: 'caio', texto: 'Cure o Caio com a Aurora Restauradora',
+        dica: 'Barra 2 (Y): chegue perto do Caio e use a Aurora Restauradora.',
+        aoIniciar: [{ tipo: 'despertar', poder: 'aurora' }, { tipo: 'dialogo', id: 'r3_ferido' }] },
+      { id: 'diario', tipo: 'investigar', alvo: 'diario_pai', texto: 'Examine o velho telescópio',
+        aoIniciar: [{ tipo: 'interagivel', id: 'diario_pai', ativo: true }],
+        aoConcluir: [{ tipo: 'interagivel', id: 'diario_pai', ativo: false }, { tipo: 'item', id: 'diario_pai', qtd: 1 }, { tipo: 'dialogo', id: 'r3_diario' }] },
+      { id: 'fim', tipo: 'falar', npc: 'caio', dialogo: 'r3_fim', texto: 'Fale com o Caio' },
+    ],
+    recompensas: { xp: 320, pontos: 1, moedas: 40, itens: [['curativo', 2]] },
+  },
+  {
+    id: 'r4', titulo: 'Noite de Inverno', tipo: 'principal', regiao: 'base', capitulo: 2, inicio: 'local',
+    requer: { missao: 'r3', estado: 'concluida' },
+    resumo: 'O Festival de Inverno foi cancelado, há uma van preta no pátio da escola e o professor Otávio não sai do laboratório. Hora de ouvir a verdade.',
+    local: { x: 0, z: 169, nome: 'Entrada do Observatório' },
+    objetivos: [
+      { id: 'plano', tipo: 'falar', npc: 'caio', dialogo: 'r4_caio', texto: 'Combine o plano com o Caio na base',
+        aoIniciar: [{ tipo: 'tempo', valor: 'noite' }, { tipo: 'flag', id: 'otavio_lab', valor: true }] },
+      { id: 'infiltrar', tipo: 'semDetectar', area: { x: -31, z: -81, r: 3.6 }, checkpoint: [2, -54], rotulo: 'Bloco de Ciências',
+        texto: 'Chegue ao Bloco de Ciências da escola sem ser vista',
+        dica: 'Dá para usar a Invisibilidade ou contornar o muro pelo lado esquerdo. Se for vista, você volta para o portão.',
+        aoIniciar: [{ tipo: 'spawn', grupo: 'r4_escola' }],
+        aoConcluir: [{ tipo: 'despawn', grupo: 'r4_escola' }] },
+      { id: 'prof', tipo: 'falar', npc: 'otavio', dialogo: 'r4_prof', texto: 'Fale com o professor Otávio' },
+      { id: 'lentos', tipo: 'contar', evento: 'desacelerado', total: 2, grupo: 'r4_saida', texto: 'Prenda os agentes na Bolha Lenta',
+        dica: 'Barra 2 (Y): mire num agente e use a Bolha Lenta. Lá dentro eles ficam em câmera lenta e você não.',
+        aoIniciar: [{ tipo: 'item', id: 'chave_pendrive', qtd: 1 }, { tipo: 'despertar', poder: 'bolha_lenta' }, { tipo: 'spawn', grupo: 'r4_saida' }] },
+      { id: 'sair', tipo: 'derrotar', grupo: 'r4_saida', checkpoint: [-31, -68], texto: 'Derrote os agentes no pátio',
+        aoRestaurar: [{ tipo: 'spawn', grupo: 'r4_saida' }], aoConcluir: [{ tipo: 'dialogo', id: 'r4_radio' }] },
+      { id: 'voltar', tipo: 'chegar', area: { x: 0, z: 166, r: 7 }, rotulo: 'O Observatório', texto: 'Volte para defender o Observatório' },
+      { id: 'onda1', tipo: 'derrotar', grupo: 'r4_onda1', checkpoint: [0, 171], texto: 'Defenda a base: primeira equipe',
+        dica: 'Solte os Vaga-lumes (barra 2) e lute normalmente: eles atacam sozinhos. A Aurora cura entre uma onda e outra.',
+        aoIniciar: [{ tipo: 'despertar', poder: 'vagalumes' }, { tipo: 'spawn', grupo: 'r4_onda1' }, { tipo: 'dialogo', id: 'r4_cerco' }] },
+      { id: 'onda2', tipo: 'derrotar', grupo: 'r4_onda2', checkpoint: [0, 171], texto: 'Defenda a base: a Unidade Pesada',
+        aoIniciar: [{ tipo: 'spawn', grupo: 'r4_onda2' }, { tipo: 'banner', titulo: 'Reforços do Véu', texto: 'Uma Unidade Pesada vem pela trilha.' }] },
+      { id: 'fim', tipo: 'falar', npc: 'caio', dialogo: 'r4_fim', texto: 'Fale com o Caio na base' },
+    ],
+    recompensas: { xp: 460, pontos: 2, moedas: 50, efeitos: [{ tipo: 'flag', id: 'capitulo2', valor: true }, { tipo: 'flag', id: 'otavio_lab', valor: false }, { tipo: 'flag', id: 'caio_base', valor: false }, { tipo: 'flag', id: 'caio_parque', valor: false }] },
+  },
+  {
+    id: 's5', titulo: 'O Robô da Nina', tipo: 'secundaria', regiao: 'escola', capitulo: 2, inicio: 'dialogo', oferecidaPor: 'nina',
+    requer: { missao: 'r1', estado: 'concluida' },
+    resumo: 'O Faísca, robô do clube, perdeu três peças na confusão com as sentinelas. A Nina está segurando o choro.',
+    local: { x: -31, z: -73.6, nome: 'Nina, no Bloco de Ciências' },
+    objetivos: [
+      { id: 'pecas', tipo: 'coletar', alvos: ['robo_1', 'robo_2', 'robo_3'], texto: 'Encontre as 3 peças do Faísca',
+        dica: 'Uma está na quadra, outra no pátio e a última no telhado do Bloco de Ciências.',
+        aoIniciar: [1, 2, 3].map(i => ({ tipo: 'interagivel', id: 'robo_' + i, ativo: true })) },
+      { id: 'entregar', tipo: 'falar', npc: 'nina', dialogo: 's5_fim', texto: 'Leve as peças para a Nina' },
+    ],
+    recompensas: { xp: 120, moedas: 25, efeitos: [{ tipo: 'afinidade', npc: 'nina', valor: 12 }] },
+  },
+  {
+    id: 'e4', titulo: 'Voo das Garças', tipo: 'exploracao', regiao: 'parque', capitulo: 2, inicio: 'local',
+    requer: { missao: 'r2', estado: 'concluida' },
+    resumo: 'As garças escolhem sempre os mesmos quatro lugares para pousar. Veja o parque do jeito que elas veem.',
+    local: { x: -9, z: 133.5, nome: 'Entrada do píer' },
+    objetivos: [
+      { id: 'alto', tipo: 'visitar', texto: 'Alcance os quatro pousos das garças', pontos: ALTOS_PARQUE,
+        dica: 'O Fio de Luz prende na beirada de cada um deles.' },
+    ],
+    recompensas: { xp: 150, pontos: 1 },
+  },
+  {
+    id: 'h8', titulo: 'Linha de Pipa', tipo: 'desafio', regiao: 'parque', capitulo: 2, inicio: 'local',
+    requer: { missao: 'r2', estado: 'concluida', poder: 'fio_luz' },
+    resumo: 'Coreto, parede de escalada, Pedra da Garça e telhado do Observatório, em qualquer ordem, antes do tempo acabar.',
+    local: { x: 12, z: 116, nome: 'Trilha da pista de skate' },
+    objetivos: [{ id: 'circuito', tipo: 'visitar', limite: 80, texto: 'Passe pelos 4 pontos altos do parque', pontos: ALTOS_PARQUE,
+      dica: 'O Fio de Luz não perde velocidade no ar. Use de novo assim que recarregar.' }],
+    recompensas: { xp: 180, efeitos: [{ tipo: 'energiaMax', valor: 5 }] },
+  },
+
   // ===================== ATUALIZAÇÃO 8: CAPÍTULO 3 · SOMBRAS NO CENTRO =====================
   // Região nova: o Centro (world/centro.js), a leste da vila pela Avenida Jacarandá.
   // Os poderes de sombra despertam no meio das missões (efeito "despertar") e entram na 2ª barra (Y).
   {
     id: 'q1', titulo: 'Sombras no Centro', tipo: 'principal', regiao: 'centro', capitulo: 3, inicio: 'local',
-    requer: { missao: 'p5', estado: 'concluida' },
+    // Atualização 9: abre no fim do Capítulo 2. Saves antigos (cap3_livre) e quem começou no Capítulo 3 não dependem dele.
+    requer: { ou: [{ missao: 'r4', estado: 'concluida' }, { flag: 'cap3_livre' }, { flag: 'inicio_cap3' }] },
     resumo: 'O pendrive do galpão aponta para a torre de transmissão do Centro. Dizem que lá as sombras andam sozinhas depois que o sol se põe.',
     local: { x: 88, z: -3, nome: 'Fim da Avenida Jacarandá' },
     objetivos: [
@@ -543,6 +690,44 @@ export const SPAWN_GROUPS = {
     { tipo: 'sentinela', pos: [24, 26], patrulha: [[20, 24], [36, 24], [36, 36], [20, 36]], miraCivis: true },
     { tipo: 'sentinela', pos: [34, 38], patrulha: [[34, 38], [22, 38], [28, 22]], miraCivis: true },
   ],
+  // Atualização 9: Capítulo 2 (escola, parque e Observatório)
+  r1_drones: [
+    { tipo: 'sentinela', pos: [-8, -69], patrulha: [[-8, -69], [8, -67]], miraCivis: true },
+    { tipo: 'sentinela', pos: [12, -67], patrulha: [[12, -67], [-4, -69]], miraCivis: true },
+    { tipo: 'sentinela', pos: [2, -70], patrulha: [[2, -70], [18, -68]], miraCivis: true },
+  ],
+  r2_patrulha: [
+    { tipo: 'agente', pos: [2, 104], patrulha: [[2, 104], [2, 116]] },
+    { tipo: 'soldado', pos: [-3, 102], patrulha: [[-3, 102], [-6, 128]] },
+    { tipo: 'sentinela', pos: [12, 120], patrulha: [[12, 120], [-6, 130]] },
+  ],
+  r3_ataque: [
+    { tipo: 'sentinela', pos: [-12, 162], patrulha: [[-12, 162], [0, 168]] },
+    { tipo: 'agente', pos: [6, 158], patrulha: [[6, 158], [2, 170], [0, 177]] },
+    { tipo: 'soldado', pos: [-4, 156], patrulha: [[-4, 156], [-2, 170], [0, 178]] },
+  ],
+  r4_escola: [
+    { tipo: 'agente', pos: [4, -67], patrulha: [[4, -67], [-18, -67]] },
+    { tipo: 'agente', pos: [-22, -69.5], patrulha: [[-20, -69.5], [2, -69.5]] },
+    { tipo: 'sentinela', pos: [16, -68], patrulha: [[16, -68], [-10, -68]] },
+  ],
+  r4_saida: [
+    { tipo: 'soldado', pos: [-26, -66.8], patrulha: [[-26, -66.8], [-31, -67]] },
+    { tipo: 'agente', pos: [-31, -66.5], patrulha: [[-31, -66.5], [-30, -72]] },
+    { tipo: 'agente', pos: [-22, -68], patrulha: [[-22, -68], [-29, -67]] },
+  ],
+  r4_onda1: [
+    { tipo: 'soldado', pos: [-3, 146], patrulha: [[-3, 146], [-2, 164]] },
+    { tipo: 'agente', pos: [4, 144], patrulha: [[4, 144], [3, 165]] },
+    { tipo: 'atirador', pos: [10, 152], patrulha: [[10, 152], [9, 160]] },
+    { tipo: 'sentinela', pos: [-14, 152], patrulha: [[-14, 152], [0, 166]] },
+  ],
+  r4_onda2: [
+    { tipo: 'pesado', pos: [0, 144], patrulha: [[0, 144], [0, 166]] },
+    { tipo: 'cacador', pos: [-12, 156], patrulha: [[-12, 156], [-4, 168]] },
+    { tipo: 'soldado', pos: [6, 148], patrulha: [[6, 148], [5, 166]] },
+    { tipo: 'sentinela', pos: [14, 158], patrulha: [[14, 158], [2, 170]] },
+  ],
   // Atualização 8: Capítulo 3 (Centro)
   q1_vigias: [
     { tipo: 'agente', pos: [138, 12], patrulha: [[138, 12], [140, 22]] },
@@ -595,6 +780,10 @@ export const CIVIL_GROUPS = {
   desafio_resgate: [
     { extra: 'rafael', pos: [22, 25] }, { extra: 'marta', pos: [35, 26] }, { extra: 'jorge', pos: [37, 37] },
     { extra: 'lia', pos: [23, 39] }, { extra: 'rafael', pos: [30, 42] },
+  ],
+  // Atualização 9: alunos no pátio da Escola Horizonte (Capítulo 2)
+  r1_alunos: [
+    { extra: 'lia', pos: [-3, -71] }, { extra: 'rafael', pos: [3.5, -71.2] }, { extra: 'lia', pos: [15, -70.5] },
   ],
   // Atualização 8: funcionários do Banco Aurora (Capítulo 3)
   q2_refens: [

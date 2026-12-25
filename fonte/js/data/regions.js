@@ -49,7 +49,7 @@ export const REGIONS = [
   {
     id: 'base', nome: 'O Observatório', tipo: 'Base de operações', capitulo: 2,
     mapa: { x: 46, y: 86, w: 14, h: 10 }, cor: '#c9a2ff',
-    descricao: 'A futura base secreta da Violeta e do Caio, sob a cúpula do velho observatório.',
+    descricao: 'A base secreta da Violeta e do Caio, sob a cúpula do velho observatório.',
     atividades: ['Planejar missões', 'Evoluir poderes', 'Painel de casos'],
   },
 ];

@@ -193,6 +193,12 @@ export class Player {
       case 'correntes': { const k = Math.min(1, ab.poseT / 0.55); r.armL.rotation.x = r.armR.rotation.x = -1.5 + (1 - k) * 0.9; r.armL.rotation.z = -0.25; r.armR.rotation.z = 0.25; r.body.rotation.x = -0.2 * (1 - k); r.legL.rotation.x = -0.4; r.legR.rotation.x = 0.3; break; }
       case 'clone': r.armR.rotation.x = -1.2; r.armR.rotation.z = 0.9; r.body.rotation.z = 0.15; r.head.rotation.y = 0.5; break;
       case 'onda': { const k = Math.min(1, ab.poseT / 0.5); r.body.position.y -= 0.45 * k; r.body.rotation.x = 0.45 * k; r.armR.rotation.x = -0.4 - 0.9 * k; r.armR.rotation.z = 0.2; r.armL.rotation.x = 0.5; r.legL.rotation.x = -0.9 * k; r.legR.rotation.x = 0.6 * k; break; }
+      // Atualização 9: poses dos poderes de luz
+      case 'clarao': { const k = Math.min(1, ab.poseT / 0.45); r.armL.rotation.x = r.armR.rotation.x = -1.6; r.armL.rotation.z = 0.2 + (1 - k) * 0.7; r.armR.rotation.z = -0.2 - (1 - k) * 0.7; r.body.rotation.x = -0.15 * (1 - k); break; }
+      case 'fio': r.armR.rotation.x = -2.5; r.armR.rotation.z = -0.1; r.armL.rotation.x = 0.5; r.body.rotation.x = 0.2; r.legL.rotation.x = 0.5; r.legR.rotation.x = -0.4; break;
+      case 'aurora': { const k = Math.min(1, ab.poseT / 0.7); r.armL.rotation.x = r.armR.rotation.x = -0.5; r.armL.rotation.z = 1.5 * (1 - k * 0.6); r.armR.rotation.z = -1.5 * (1 - k * 0.6); r.head.rotation.x = -0.25; break; }
+      case 'bolha': { const k = Math.min(1, ab.poseT / 0.5); r.armR.rotation.x = -1.6; r.armL.rotation.x = -1.2; r.armL.rotation.z = -0.5 * k; r.armR.rotation.z = 0.5 * k; break; }
+      case 'vagalumes': r.armR.rotation.x = -2.9; r.armR.rotation.z = 0.25; r.head.rotation.x = -0.35; break;
       case 'investida': r.body.rotation.x = 0.7; r.armR.rotation.x = -1.6; r.armL.rotation.x = 0.9; r.legL.rotation.x = 0.8; r.legR.rotation.x = -0.6; break;
       default: break;
     }

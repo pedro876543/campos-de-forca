@@ -320,6 +320,63 @@ export const ABILITIES = [
       { custo: 20, raio: 10, dano: 44, empurrao: 22, cegueira: 3.5, recarga: 7 },
     ],
   },
+  // ===================== ATUALIZAÇÃO 9: CAPÍTULO 2 · PODERES DE LUZ =====================
+  // Despertam nas missões do Capítulo 2 (escola, parque e Observatório). Entram na 2ª barra (Y). Lógica em game/luz.js.
+  {
+    id: 'clarao', categoria: 'ofensivo', subtitulo: 'Leque de luz que ofusca quem está na frente', desbloqueio: 'r1', luz: true, nome: 'Clarão Prismático', tecla: 'Barra',
+    descricao: 'Violeta abre as mãos e solta um leque de luz de todas as cores. Quem estiver na frente fica atordoado e perde você de vista. Drones entram em pane e levam o dobro de dano.',
+    limitacao: 'Só atinge quem está na frente e sem parede no meio. Chefes não ficam ofuscados.',
+    icone: 'lz_clarao', animacao: 'Mãos à frente que se abrem, raios coloridos em leque',
+    niveis: [
+      { custo: 18, alcance: 11, arco: 0.62, dano: 12, atordoa: 1.4, cegueira: 2, recarga: 7 },
+      { custo: 16, alcance: 13, arco: 0.5, dano: 18, atordoa: 1.8, cegueira: 2.8, recarga: 6 },
+      { custo: 14, alcance: 15, arco: 0.35, dano: 26, atordoa: 2.2, cegueira: 3.6, recarga: 5 },
+    ],
+  },
+  {
+    id: 'fio_luz', categoria: 'mobilidade', subtitulo: 'Gancho que leva você até o alto', desbloqueio: 'r2', luz: true, nome: 'Fio de Luz', tecla: 'Barra',
+    descricao: 'Um fio de energia sai da mão, prende onde a câmera mira e puxa a Violeta até lá: telhados, muros, postes e paredes. Mirando num inimigo leve, puxa ele até você.',
+    limitacao: 'Precisa de algo sólido para prender. Inimigos pesados e chefes não saem do lugar.',
+    icone: 'lz_fio', animacao: 'Braço esticado para o alto, corpo levado pelo fio',
+    niveis: [
+      { custo: 10, alcance: 18, velocidade: 22, dano: 8, recarga: 2.5 },
+      { custo: 9, alcance: 23, velocidade: 27, dano: 14, recarga: 2 },
+      { custo: 8, alcance: 28, velocidade: 32, dano: 20, recarga: 1.4 },
+    ],
+  },
+  {
+    id: 'aurora', categoria: 'defensivo', subtitulo: 'Área que cura', desbloqueio: 'r3', luz: true, nome: 'Aurora Restauradora', tecla: 'Barra',
+    descricao: 'Cortinas de luz sobem do chão em volta da Violeta. Enquanto durarem, ela e os civis dentro da área recuperam vida.',
+    limitacao: 'A área não anda com você e não bloqueia golpes. Recarga longa.',
+    icone: 'lz_aurora', animacao: 'Braços abertos para os lados, rosto para cima',
+    niveis: [
+      { custo: 28, raio: 4, cura: 7, duracao: 5, recarga: 18 },
+      { custo: 25, raio: 5, cura: 9, duracao: 6, recarga: 16 },
+      { custo: 22, raio: 6, cura: 12, duracao: 7, recarga: 14 },
+    ],
+  },
+  {
+    id: 'bolha_lenta', categoria: 'defensivo', subtitulo: 'Câmera lenta para os inimigos', desbloqueio: 'r4', luz: true, nome: 'Bolha Lenta', tecla: 'Barra',
+    descricao: 'Uma esfera onde o tempo demora a passar. Inimigos e disparos dentro dela ficam em câmera lenta. A Violeta continua na velocidade normal.',
+    limitacao: 'Fica parada no lugar. Chefes só perdem parte da velocidade.',
+    icone: 'lz_bolha', animacao: 'Mãos em concha que soltam a esfera',
+    niveis: [
+      { custo: 24, alcance: 14, raio: 4.5, ritmo: 0.4, duracao: 4, recarga: 14 },
+      { custo: 22, alcance: 16, raio: 5.5, ritmo: 0.32, duracao: 5, recarga: 12 },
+      { custo: 20, alcance: 18, raio: 6.5, ritmo: 0.25, duracao: 6, recarga: 10 },
+    ],
+  },
+  {
+    id: 'vagalumes', categoria: 'ofensivo', subtitulo: 'Luzes que atacam sozinhas', desbloqueio: 'r4', luz: true, nome: 'Vaga-lumes', tecla: 'Barra',
+    descricao: 'Pequenas luzes giram em volta da Violeta e disparam sozinhas no inimigo mais próximo que já percebeu você. Deixam as mãos livres para outros poderes.',
+    limitacao: 'Dano baixo por disparo. Apagam enquanto você está invisível e não atacam quem ainda não viu você.',
+    icone: 'lz_vagalumes', animacao: 'Braço erguido, as luzes saem da palma da mão',
+    niveis: [
+      { custo: 22, quantidade: 3, dano: 6, alcance: 13, intervalo: 1.2, duracao: 9, recarga: 18 },
+      { custo: 20, quantidade: 4, dano: 7, alcance: 15, intervalo: 1.1, duracao: 11, recarga: 16 },
+      { custo: 18, quantidade: 5, dano: 9, alcance: 17, intervalo: 1, duracao: 13, recarga: 14 },
+    ],
+  },
 ];
 
 export const ABILITY_BY_ID = Object.fromEntries(ABILITIES.map(a => [a.id, a]));

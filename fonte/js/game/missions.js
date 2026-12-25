@@ -78,6 +78,7 @@ export class Missions {
       if (st.estado === 'ativa') {
         const o = m.objetivos[st.obj];
         apply(g, (o.aoIniciar || []).filter(e => RESTORE_TYPES.has(e.tipo)));
+        apply(g, o.aoRestaurar); // Atualização 9: inimigos que nasceram em um objetivo anterior
         // itens já recolhidos não voltam a aparecer; o resto do objetivo volta a ficar interagível
         if (o.tipo === 'coletar') o.alvos.forEach(a => { const it = g.world.interactables.find(i => i.id === a); if (it) it.ativo = !st.prog.feitos.includes(a); });
         if (['interagir', 'investigar', 'canalizar'].includes(o.tipo)) { const it = g.world.interactables.find(i => i.id === o.alvo); if (it && !o.aoIniciar?.some(e => e.tipo === 'interagivel')) it.ativo = true; }
@@ -151,7 +152,7 @@ export class Missions {
           if (p.feitos.length < o.alvos.length) this.game.ui.toast(`${o.texto}: ${p.feitos.length}/${o.alvos.length}`, 'objetivo');
           done = p.feitos.length >= o.alvos.length;
         }
-        if (o.tipo === 'canalizar' && o.alvo === data.alvo) { p.ativo = true; this.game.ui.toast('Copiando... fique perto do terminal.', 'info'); }
+        if (o.tipo === 'canalizar' && o.alvo === data.alvo) { p.ativo = true; this.game.ui.toast(o.aviso || 'Copiando... fique perto do terminal.', 'info'); }
       }
       if (type === 'eco' && o.tipo === 'coletarEcos' && this.game.state.ecos.length >= o.total) done = true;
       if (o.tipo === 'contar' && type === o.evento && (o.valor === undefined || data.id === o.valor)) { p.n++; done = p.n >= o.total; }
@@ -180,18 +181,19 @@ export class Missions {
         case 'manter':
           if (o.condicao === 'invisivel' && g.abilities.invisible) p.t2 += dt; else p.t2 = 0;
           done = p.t2 >= o.segundos; break;
+        case 'curar': { const n = g.npcs.get(o.npc); done = !!n && !!g.luz?.auroras.some(a => a.t > 1.2 && Math.hypot(n.pos.x - a.c.x, n.pos.z - a.c.z) < a.pr.raio); break; } // Atualização 9
         case 'escapar': done = Math.hypot(pl.x - o.centro.x, pl.z - o.centro.z) > o.raio; break;
         case 'canalizar': {
           const it = g.world.interactables.find(i => i.id === o.alvo);
           if (p.ativo) {
             if (it && it.pos.distanceTo(pl) < (o.raio || 3)) { p.canal += dt; g.world.setMonitor?.(Math.sin(p.t * 10) * 0.5 + 0.5); }
-            else { p.ativo = false; g.ui.toast('Cópia pausada: volte para perto do terminal e aperte E.', 'ruim'); }
+            else { p.ativo = false; g.ui.toast(o.avisoPausa || 'Cópia pausada: volte para perto do terminal e aperte E.', 'ruim'); }
           }
           done = p.canal >= o.segundos; break;
         }
         // Atualização 8: se o grupo do objetivo já foi todo derrotado (por exemplo antes de o objetivo começar), ele conclui sozinho
         case 'contar': case 'derrotar':
-          if (m.capitulo === 3 && (o.grupo) && p.t > 0.6 && g.enemies.list.some(e => e.grupo === o.grupo) && g.enemies.groupAlive(o.grupo) === 0) done = true;
+          if (m.capitulo >= 2 && (o.grupo) && p.t > 0.6 && g.enemies.list.some(e => e.grupo === o.grupo) && g.enemies.groupAlive(o.grupo) === 0) done = true;
           break;
         default: break;
       }
@@ -267,7 +269,7 @@ export class Missions {
     const g = this.game, p = this.s[m.id].prog, V = (x, y, z) => new THREE.Vector3(x, y, z);
     const itPos = (id) => { const it = g.world.interactables.find(i => i.id === id); return it ? it.pos.clone().setY(it.pos.y + 1.2) : null; };
     switch (o.tipo) {
-      case 'falar': case 'encontrar': { const n = g.npcs.get(o.npc); return n ? [n.pos.clone().setY(2.2)] : []; }
+      case 'falar': case 'encontrar': case 'curar': { const n = g.npcs.get(o.npc); return n ? [n.pos.clone().setY(2.2)] : []; }
       case 'chegar': case 'semDetectar': return [V(o.area.x, (o.area.yMin || 0) + 1, o.area.z)];
       case 'visitar': return o.pontos.filter(pt => !p.feitos.includes(pt.nome)).map(pt => V(pt.x, (pt.yMin || 0) + 1, pt.z));
       case 'interagir': case 'investigar': case 'canalizar': return [itPos(o.alvo)].filter(Boolean);

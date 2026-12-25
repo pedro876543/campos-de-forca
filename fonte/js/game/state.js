@@ -4,7 +4,7 @@ import { MISSIONS } from '../data/missions.js';
 import { AFFINITY_LABELS } from '../data/characters.js';
 
 export const SAVE_KEY = 'entre-sombras-save-v1';
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export function newState() {
   return {
@@ -19,7 +19,7 @@ export function newState() {
     inventario: { caderno: 1, barra_turbo: 1, curativo: 1 },
     missoes: {},
     flags: {},
-    afinidade: { helena: 55, caio: 60, ilda: 35, nestor: 30, bia: 20, lara: 10 }, // Atualização 8: Lara
+    afinidade: { helena: 55, caio: 60, ilda: 35, nestor: 30, bia: 20, lara: 10, nina: 25, otavio: 10 }, // Atualização 8: Lara · Atualização 9: Nina e Otávio
     ecos: [],
     tempo: 'dia',
     desbloqueados: ABILITIES.filter(a => a.desbloqueio === 'inicial').map(a => a.id),
@@ -64,6 +64,8 @@ function migrate(s) {
   for (const id of Object.keys(s.missoes || {})) if (id.startsWith('ev_')) delete s.missoes[id];
   for (const k of Object.keys(base)) if (s[k] === undefined) s[k] = base[k];
   for (const a of ABILITIES) if (s.habilidades[a.id] === undefined) s.habilidades[a.id] = a.passivo ? 0 : 1;
+  // Atualização 9: antes do Capítulo 2, o Capítulo 3 abria logo depois de Operação Noturna. Quem já tinha esse acesso continua com ele.
+  if (s.versao < 7 && s.missoes?.p5?.estado === 'concluida') s.flags.cap3_livre = true;
   if (!Array.isArray(s.loadout)) s.loadout = [...DEFAULT_LOADOUT];
   if (!Array.isArray(s.loadoutAlt)) s.loadoutAlt = [...DEFAULT_LOADOUT_ALT];
   s.versao = SAVE_VERSION;
@@ -71,5 +73,6 @@ function migrate(s) {
   s.player.nivel = Math.min(s.player.nivel, XP_TABLE.length - 1);
   s.estatisticas = { ...base.estatisticas, ...s.estatisticas };
   s.afinidade ||= {}; if (s.afinidade.lara === undefined) s.afinidade.lara = 10; // Atualização 8
+  for (const id of ['nina', 'otavio']) if (s.afinidade[id] === undefined) s.afinidade[id] = base.afinidade[id]; // Atualização 9
   return s;
 }

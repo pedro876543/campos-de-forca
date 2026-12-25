@@ -38,6 +38,14 @@ export const ITEMS = {
     nome: 'Pendrive com arquivos', tipo: 'chave', cor: '#5ff2e0',
     descricao: 'Cópia dos arquivos do terminal do Galpão 3: coordenadas, nomes e horários do Projeto Penumbra.',
   },
+  diario_pai: {
+    nome: 'Diário do Daniel', tipo: 'chave', cor: '#6fc3ff',
+    descricao: 'O diário do pai da Violeta, escondido no telescópio. Na última página: "A luz é emprestada. Devolva para quem precisa."',
+  },
+  chave_pendrive: {
+    nome: 'Chave do pendrive', tipo: 'chave', cor: '#ffd58a',
+    descricao: 'Uma sequência de números que o professor Otávio anotou à mão. Abre o resto dos arquivos do Galpão 3.',
+  },
   bolsa: {
     nome: 'Bolsa recuperada', tipo: 'chave', cor: '#ff9ecb',
     descricao: 'Tem que voltar para a dona.',

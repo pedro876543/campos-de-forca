@@ -3,6 +3,172 @@
 // Condições ("se"): { flag } { semFlag } { missao, estado: 'nao'|'ativa'|'concluida' } { moedas } { afinidade: { npc, min } } { item }
 export const DIALOGUES = {
 
+  // ===================== ATUALIZAÇÃO 9: CAPÍTULO 2 · LUZ EMPRESTADA =====================
+  r1_inicio: { nos: {
+    inicio: { quem: 'narrador', texto: 'Segunda-feira. O portão da Escola Horizonte abre com o mesmo rangido de sempre, como se o bairro não tivesse passado uma noite inteira no escuro.', proximo: 'b' },
+    b: { quem: 'violeta', texto: '(Pensando) No mapa do galpão tinha um alfinete em cima desta escola. Alguém daqui interessa ao Véu. Ou alguém daqui trabalha para ele.' },
+  } },
+  r1_nina: { nos: {
+    inicio: { quem: 'nina', texto: 'Violeta! Finalmente! Bem-vinda ao Clube de Robótica, população: eu. Este é o Faísca. Ele anda, pisca e, se tudo der certo, não pega fogo.', proximo: 'b' },
+    b: { quem: 'nina', texto: 'Você viu o professor novo de Física? Otávio Reis. Passou a semana medindo a luz das salas com um aparelhinho. Ontem perguntou de você.', escolhas: [
+      { texto: 'De mim? O que ele queria saber?', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'nina', valor: 3 }] },
+      { texto: 'Deve ser só curiosidade de professor.', proximo: 'c2' },
+      { texto: 'O Faísca é incrível, Nina.', proximo: 'c3', efeitos: [{ tipo: 'afinidade', npc: 'nina', valor: 8 }] },
+    ] },
+    c: { quem: 'nina', texto: 'Se você sente dor de cabeça com luz forte. Estranho, né? Ele está no pátio, perto do prédio principal.' },
+    c2: { quem: 'nina', texto: 'Professor que anota placa de carro? Sei não. Ele está no pátio, perto do prédio principal.' },
+    c3: { quem: 'nina', texto: 'EU SEI! ...Ah, e o professor está no pátio, perto do prédio principal. Vai lá e depois me conta tudo.' },
+  } },
+  r1_prof: { nos: {
+    inicio: { quem: 'otavio', texto: 'Violeta, certo? Li o seu trabalho sobre refração. Muito bom. Bom demais para quem só leu o livro.', proximo: 'b' },
+    b: { quem: 'otavio', texto: 'Uma prova-surpresa, então. Um raio de luz sai do ar e entra na água. O que acontece com ele?', escolhas: [
+      { texto: 'Fica mais lento e muda de direção.', proximo: 'certo', efeitos: [{ tipo: 'afinidade', npc: 'otavio', valor: 8 }, { tipo: 'xp', valor: 20, motivo: 'Prova-surpresa' }] },
+      { texto: 'Fica mais rápido e segue reto.', proximo: 'errado' },
+      { texto: 'Depende de quem está segurando a luz.', proximo: 'ousada', efeitos: [{ tipo: 'afinidade', npc: 'otavio', valor: 4 }] },
+    ] },
+    certo: { quem: 'otavio', texto: 'Exato. A luz se dobra quando encontra resistência. Algumas pessoas também.', proximo: 'fim' },
+    errado: { quem: 'otavio', texto: 'Ao contrário: ela desacelera e se dobra. Curioso você errar justamente essa. Quase parece de propósito.', proximo: 'fim' },
+    ousada: { quem: 'otavio', texto: '...Que resposta interessante. Eu tomaria cuidado com quem a escuta.', proximo: 'fim' },
+    fim: { quem: 'narrador', texto: 'O medidor de luz no bolso do professor começa a apitar. Ele olha para o céu antes de todo mundo.' },
+  } },
+  r1_desperta: { nos: {
+    inicio: { quem: 'narrador', texto: 'Três sentinelas descem sobre o pátio, varrendo os alunos com feixes de luz fria. Elas estão procurando uma assinatura de energia.', proximo: 'b' },
+    b: { quem: 'violeta', texto: '(Pensando) Elas enxergam luz. Então eu vou dar luz para elas. Toda de uma vez.', proximo: 'c' },
+    c: { quem: 'narrador', texto: 'Novo poder: Clarão Prismático (barra 2, Y). Um leque de luz que ofusca quem estiver na frente. Máquinas entram em pane.' },
+  } },
+  r1_mesa: { nos: {
+    inicio: { quem: 'violeta', texto: 'Trancada, mas a gaveta de baixo não. Um medidor de assinatura classe V, igual ao do galpão. E uma foto: o professor, mais novo, abraçado com... meu pai.', proximo: 'b' },
+    b: { quem: 'violeta', texto: 'No verso: "Daniel e eu, Observatório das Garças. A luz é emprestada, a gente devolve."' },
+  } },
+  r1_fim: { nos: {
+    inicio: { quem: 'nina', texto: 'Você viu aquilo?! Drones! E um clarão de todas as cores! O Faísca gravou tudo... quer dizer, gravou uma tela branca. Mas uma tela branca LINDA.', escolhas: [
+      { texto: 'Que pena, eu estava no banheiro.', proximo: 'b' },
+      { texto: 'Nina, apaga essa gravação. Por favor.', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'nina', valor: 6 }, { tipo: 'flag', id: 'nina_desconfia', valor: true }] },
+    ] },
+    b: { quem: 'nina', texto: 'Você SEMPRE está no banheiro quando acontece coisa legal. Um dia eu descubro por quê.', proximo: 'd' },
+    c: { quem: 'nina', texto: '...Tá. Apagado. Não vou perguntar. Mas quando você quiser contar, eu sou ótima ouvinte e péssima fofoqueira.', proximo: 'd' },
+    d: { quem: 'violeta', texto: '(Pensando) O Observatório das Garças fica no parque, no fim da avenida. O Caio queria testar meus poderes lá. Acho que chegou a hora.' },
+  } },
+  r2_inicio: { nos: {
+    inicio: { quem: 'caio', texto: '(No rádio) Vi, estou no parque desde cedo. Trouxe lanche, cronômetro e uma prancheta. É teste de campo OFICIAL.', proximo: 'b' },
+    b: { quem: 'caio', texto: '(No rádio) Desce a avenida até o fim, passa a linha do trem e me encontra perto do coreto.' },
+  } },
+  r2_caio: { nos: {
+    inicio: { quem: 'caio', texto: 'Heroína em treinamento! Deixa eu anotar: "chegou no horário, cara de quem descobriu coisa".', proximo: 'b' },
+    b: { quem: 'violeta', texto: 'Meu professor conhecia o meu pai. Eles tiraram uma foto no velho observatório, no fundo deste parque.', proximo: 'c' },
+    c: { quem: 'caio', texto: 'O das ruínas? Vi, meu rádio está captando 7,7 megahertz aqui também. O Véu espalhou sensores no parque. E em lugares bem altos.', escolhas: [
+      { texto: 'Então eu preciso aprender a subir mais rápido.', proximo: 'd', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 4 }] },
+      { texto: 'Você tem uma escada nessa mochila?', proximo: 'd2', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 5 }] },
+    ] },
+    d: { quem: 'caio', texto: 'Olha o píer. A luz está fazendo uma coisa esquisita na água desde que você chegou. Parece que ela está esperando você.' },
+    d2: { quem: 'caio', texto: 'Tenho sanduíche, fita isolante e fé. Agora olha o píer: a luz na água está esquisita desde que você chegou.' },
+  } },
+  r2_fio: { nos: {
+    inicio: { quem: 'narrador', texto: 'O reflexo gruda nos dedos da Violeta e estica, fino e firme, como linha de pipa. Ela puxa. A luz puxa de volta.', proximo: 'b' },
+    b: { quem: 'caio', texto: 'VOCÊ TEM UM GANCHO DE LUZ?! Calma. Prancheta. "Terça: melhor dia da minha vida."', proximo: 'c' },
+    c: { quem: 'narrador', texto: 'Novo poder: Fio de Luz (barra 2, Y). Mire a câmera num telhado, muro ou poste e o fio leva você até lá. Num inimigo leve, puxa ele até você.' },
+  } },
+  r2_sensores: { nos: {
+    inicio: { quem: 'caio', texto: '(No rádio) Vi, o sinal sumiu! Todos os sensores... opa. Se eles sumiram para mim, sumiram para o Véu também. Tem gente vindo pela trilha!' },
+  } },
+  r2_fim: { nos: {
+    inicio: { quem: 'caio', texto: 'Resultado do teste de campo: aprovada com louvor. Eu fiquei atrás do carrinho de caldo de cana o tempo todo. Estratégia.', proximo: 'b' },
+    b: { quem: 'caio', texto: 'Olha o que tinha dentro de um dos sensores: uma etiqueta. "Perímetro do Observatório: não entrar sem Reis." Reis é o seu professor?', escolhas: [
+      { texto: 'É. E a gente vai entrar sem ele.', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 5 }] },
+      { texto: 'É. Não sei mais em quem confiar.', proximo: 'c2', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 5 }] },
+    ] },
+    c: { quem: 'caio', texto: 'Era exatamente o que eu temia que você dissesse. Vou pegar a lanterna.' },
+    c2: { quem: 'caio', texto: 'Em mim. Sempre. Agora vamos ver o que tem embaixo daquela cúpula.' },
+  } },
+  r3_inicio: { nos: {
+    inicio: { quem: 'caio', texto: '(No rádio) Estou dentro do observatório! Tem um telescópio gigante, muita teia de aranha e um gerador que ainda pode funcionar.', proximo: 'b' },
+    b: { quem: 'caio', texto: '(No rádio) Faltam três fusíveis. Devem ter espalhado por aí quando fecharam: dois no jardim de colunas e, juro, um no telhado.' },
+  } },
+  r3_gerador: { nos: {
+    inicio: { quem: 'caio', texto: 'Três fusíveis no lugar. Quando você ligar, vai fazer barulho. MUITO barulho. Fica perto até ele pegar.' },
+  } },
+  r3_ferido: { nos: {
+    inicio: { quem: 'caio', texto: 'Ai. Tudo bem, tudo bem, só tropecei fugindo do drone. Meu tornozelo está do tamanho de uma manga, mas a gente tem ENERGIA!', proximo: 'b' },
+    b: { quem: 'violeta', texto: '(Pensando) Eu sei machucar com essa luz. Eu sei me esconder nela. Será que ela também sabe cuidar?', proximo: 'c' },
+    c: { quem: 'narrador', texto: 'Novo poder: Aurora Restauradora (barra 2, Y). Cria uma área de luz que cura quem estiver dentro dela. Use perto do Caio.' },
+  } },
+  r3_diario: { nos: {
+    inicio: { quem: 'narrador', texto: 'Atrás da placa do telescópio, embrulhado num pano, há um diário de capa azul. A letra é inclinada para a esquerda. Violeta conhece essa letra dos cartões de aniversário.', proximo: 'b' },
+    b: { quem: 'violeta', texto: '"Eles chamam de Penumbra. Querem guardar a luz das pessoas em cristal, até não sobrar nada além de sombra. Otávio e eu apagamos o que deu."', proximo: 'c' },
+    c: { quem: 'violeta', texto: '"Se a minha filha um dia brilhar, que seja longe deles. Violeta, a luz é emprestada. Devolva para quem precisa."' },
+  } },
+  r3_fim: { nos: {
+    inicio: { quem: 'caio', texto: 'Meu tornozelo está... novo? Vi, você acabou de fechar todas as farmácias do bairro.', proximo: 'b' },
+    b: { quem: 'caio', texto: 'E olha este lugar! Mesa, energia, internet do vizinho... Eu sempre quis uma base secreta. Posso chamar de base secreta?', escolhas: [
+      { texto: 'Pode. É nossa.', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 10 }] },
+      { texto: 'Só se tiver sofá.', proximo: 'c2', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 7 }] },
+    ] },
+    c: { quem: 'caio', texto: 'NOSSA BASE SECRETA! Painel de casos ali, computadores aqui, sofá para as crises existenciais. E agora, o professor.' },
+    c2: { quem: 'caio', texto: 'Tem sofá, tem painel de casos, tem computador. E agora, o professor. Ele deve muita explicação.' },
+  } },
+  r4_caio: { nos: {
+    inicio: { quem: 'caio', texto: 'Hoje é o Festival de Inverno. A escola devia estar cheia, mas cancelaram do nada. E adivinha quem estacionou no pátio? Van preta.', proximo: 'b' },
+    b: { quem: 'caio', texto: 'O professor não saiu do Bloco de Ciências desde a tarde. Ou ele está com eles, ou eles estão atrás dele.', escolhas: [
+      { texto: 'Vou entrar sem ser vista e perguntar para ele.', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 3 }] },
+      { texto: 'Ele era amigo do meu pai. Eu preciso saber.', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 3 }] },
+    ] },
+    c: { quem: 'caio', texto: 'Eu fico aqui na base, de olho nos sensores. Usa a sombra dos muros e não deixa ninguém te ver.' },
+  } },
+  r4_prof: { nos: {
+    inicio: { quem: 'otavio', texto: 'Você entrou sem um ruído. O Daniel fazia a mesma coisa. Ele me matava de susto toda semana.', proximo: 'b' },
+    b: { quem: 'otavio', texto: 'Eu trabalhei para o Véu, Violeta. Seu pai também, até entendermos o que era o Penumbra. Ele fugiu com metade da pesquisa. Eu fiquei, para apagar o nome de vocês das listas.', escolhas: [
+      { texto: 'Meu pai está vivo?', proximo: 'c', efeitos: [{ tipo: 'afinidade', npc: 'otavio', valor: 5 }] },
+      { texto: 'Por que eu deveria acreditar em você?', proximo: 'c2' },
+    ] },
+    c: { quem: 'otavio', texto: 'Eu não sei. Mas ninguém no Véu comemorou, e eles comemoram. Pegue isto: a chave do pendrive. O que falta nele leva até o Centro.', proximo: 'd' },
+    c2: { quem: 'otavio', texto: 'Não deveria. Deveria conferir. Pegue isto: a chave do pendrive. O que falta nele leva até o Centro.', proximo: 'd' },
+    d: { quem: 'narrador', texto: 'Botas no corredor. O professor apaga a luz. Violeta sente o próprio coração bater devagar, cada vez mais devagar. Não é o coração. É o tempo em volta.', proximo: 'e' },
+    e: { quem: 'narrador', texto: 'Novo poder: Bolha Lenta (barra 2, Y). Dentro dela, inimigos e disparos andam em câmera lenta. Você, não.' },
+  } },
+  r4_radio: { nos: {
+    inicio: { quem: 'caio', texto: '(No rádio) Vi! Os sensores da base enlouqueceram! Eles seguiram o sinal do gerador, estão entrando no parque! Volta para o observatório!' },
+  } },
+  r4_cerco: { nos: {
+    inicio: { quem: 'narrador', texto: 'Lanternas frias aparecem entre as árvores. Do outro lado do lago, as garças levantam voo todas de uma vez.', proximo: 'b' },
+    b: { quem: 'violeta', texto: '"A luz é emprestada." Então me empresta mais um pouco.', proximo: 'c' },
+    c: { quem: 'narrador', texto: 'Novo poder: Vaga-lumes (barra 2, Y). Pequenas luzes giram em volta da Violeta e atacam sozinhas quem a ameaçar.' },
+  } },
+  r4_fim: { nos: {
+    inicio: { quem: 'caio', texto: 'Eles recuaram! A base aguentou! Eu aguentei! Bom, eu gritei bastante, mas foram gritos de apoio.', proximo: 'b' },
+    b: { quem: 'violeta', texto: 'O professor me deu a chave do pendrive. Ele vai sumir por um tempo, para o Véu não ligar ele a mim.', proximo: 'c' },
+    c: { ramos: [{ se: { ou: [{ missao: 'q1', estado: 'ativa' }, { missao: 'q1', estado: 'concluida' }] }, proximo: 'd2' }], senao: 'd' },
+    d: { quem: 'caio', texto: 'Então me dá aqui. Com a chave, eu abro o resto dos arquivos. Tem alguma coisa grande no Centro, Vi. Eu te chamo no rádio quando souber onde.', proximo: 'fim', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 5 }] },
+    d2: { quem: 'caio', texto: 'Agora tudo o que a gente viu no Centro faz sentido. Seu pai tentou impedir isso, Vi. E você está terminando o que ele começou.', proximo: 'fim2', efeitos: [{ tipo: 'afinidade', npc: 'caio', valor: 5 }] },
+    fim: { quem: 'narrador', texto: 'Fim do Capítulo 2. No fim da rua, a leste, a torre do Centro continua acesa. O Capítulo 3 já está aberto.' },
+    fim2: { quem: 'narrador', texto: 'Fim do Capítulo 2. O Observatório agora é a sua base.' },
+  } },
+  s5_fim: { nos: {
+    inicio: { quem: 'nina', texto: 'A roda, a placa E a antena! Faísca, diz obrigado! ...Ele piscou. Isso foi um obrigado em robô.', proximo: 'b' },
+    b: { quem: 'nina', texto: 'Toma, sobrou da vaquinha do clube. A vaquinha era eu, mas mesmo assim.' },
+  } },
+  nina_padrao: { nos: {
+    inicio: { ramos: [
+      { se: { semFlag: 'escola_aberta' }, proximo: 'ferias' },
+      { se: { missao: 's5', estado: 'ativa' }, proximo: 'esperando' },
+      { se: { missaoDisponivel: 's5' }, proximo: 'pedido' },
+      { se: { missao: 's5', estado: 'concluida' }, proximo: 'pos' },
+    ], senao: 'normal' },
+    ferias: { quem: 'nina', texto: 'A escola ainda está fechada, eu só vim regar o Faísca. Quer dizer, recarregar.' },
+    normal: { quem: 'nina', texto: 'O Faísca e eu estamos treinando para a competição estadual. Ele treina, eu como biscoito.' },
+    pedido: { quem: 'nina', texto: 'Violeta, socorro! Depois daquela confusão o Faísca perdeu uma roda, uma placa e a antena. Devem estar pela escola. Me ajuda?', escolhas: [
+      { texto: 'Claro. Ninguém fica para trás.', efeitos: [{ tipo: 'missao', id: 's5' }, { tipo: 'afinidade', npc: 'nina', valor: 3 }], proximo: 'aceito' },
+      { texto: 'Agora não dá, Nina.' },
+    ] },
+    aceito: { quem: 'nina', texto: 'Olha na quadra, no pátio e... tenta olhar para cima também. Ele saiu voando um pouquinho.' },
+    esperando: { quem: 'nina', texto: 'Uma roda, uma placa e uma antena. O Faísca está segurando o choro. Eu também.' },
+    pos: { quem: 'nina', texto: 'O Faísca está cem por cento! Ele até aprendeu a acenar. Mais ou menos.' },
+  } },
+  otavio_padrao: { nos: {
+    inicio: { ramos: [{ se: { flag: 'capitulo2' }, proximo: 'pos' }, { se: { missao: 'r1', estado: 'concluida' }, proximo: 'meio' }], senao: 'normal' },
+    normal: { quem: 'otavio', texto: 'As aulas de Física são às terças. A curiosidade, todos os dias.' },
+    meio: { quem: 'otavio', texto: 'Belo clarão no pátio, não acha? Fenômeno atmosférico, eu disse à diretora. Ela acreditou.' },
+    pos: { quem: 'otavio', texto: 'Só passei para buscar umas coisas. Oficialmente, estou de licença. Extraoficialmente: seu pai teria orgulho.' },
+  } },
   // ===================== ATUALIZAÇÃO 8: CAPÍTULO 3 · SOMBRAS NO CENTRO =====================
   q1_caio: { nos: {
     inicio: { quem: 'caio', texto: '(No rádio) Vi, decifrei o resto do pendrive. As coordenadas apontam para a torre de transmissão do Centro, aquela que nunca apaga.', proximo: 'b' },

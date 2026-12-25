@@ -5,6 +5,7 @@ import { ABILITY_BY_ID } from '../data/abilities.js';
 // Condições usadas em diálogos e missões.
 export function check(game, se) {
   if (!se) return true;
+  if (se.ou && !se.ou.some(x => check(game, x))) return false; // Atualização 9: basta uma das condições
   const s = game.state;
   if (se.flag && !s.flags[se.flag]) return false;
   if (se.semFlag && s.flags[se.semFlag]) return false;
@@ -72,7 +73,7 @@ export function apply(game, efeitos = []) {
         break;
       }
       case 'dialogo': game.queueDialogue(e.id); break;
-      case 'despertar': game.sombras?.awaken(e.poder); break; // Atualização 8: poder de sombra no meio da missão
+      case 'despertar': (game.luz?.handles(e.poder) ? game.luz : game.sombras)?.awaken(e.poder); break; // Atualizações 8 e 9: poder que desperta no meio da missão
       case 'regiao': s.regiao = e.id; break; // Atualização 8
       case 'banner': game.ui.banner(e.titulo, e.texto || ''); break; // Atualização 8
       default: console.warn('Efeito desconhecido', e);
